@@ -91,10 +91,15 @@ ui:
       forgot_back: サインインに戻る
       forgot_sent: アカウントが存在し、ブロックされていない場合は、電子メールでリンクを送信しました。
       mfa_title: メールコード
-      mfa_hint: メールに送信された 6 桁のコードを入力してください。
+      mfa_hint: "コードをメールに送信しました。"
       mfa_submit: コードを確認してください
       mfa_trust: '{days} 日間、このデバイスでコードを要求しないでください'
       mfa_resend: コードを再送信する
+      mfa_email_ready: "メールにコードを送信し、届いたコードを下に入力してください。"
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "メール"
+      mfa_send: "コードを送信"
+      mfa_totp_hint: "Google Authenticator または対応アプリの6桁のコードを入力してください。"
     activate:
       title_pending: アカウントのアクティベーション
       title_reset: パスワードを設定する
@@ -140,12 +145,14 @@ ui:
       password: パスワードを変更する
       notifications: 通知
       appearance: 外観
+      security: "セキュリティ"
     title:
       profile: プロフィール
       data: アカウントデータ
       password: パスワードを変更する
       notifications: 通知
       appearance: 外観
+      security: "セキュリティ"
     field:
       first_name: 名
       last_name: 姓
@@ -164,6 +171,19 @@ ui:
       set: パスワードを設定する
       send_activation: アクティベーションリンクを送信する
       send_reset: パスワードリセットリンクを送信する
+    security:
+      section: "二段階認証"
+      unavailable: "このサーバーでは認証アプリのコードは有効になっていません。使えるのはメールのコードだけです。"
+      pending_hint: "Google Authenticator または他の TOTP アプリで QR コードを読み取り、表示された6桁のコードで確認してください。"
+      qr_label: "認証アプリ用の QR コード"
+      manual_key: "コードを読み取れない場合は、このキーを手入力してください:"
+      confirm_label: "アプリのコード"
+      confirm_submit: "確認して有効にする"
+      on_hint: "認証アプリが接続されています。メールのコードかアプリのコードでログインできます。"
+      disconnect_section: "切断"
+      password_label: "パスワードで確認"
+      disable: "認証アプリを切断"
+      broken: "保存された秘密は現在のサーバー鍵では復号できません。管理者に連絡してください。"
     settings:
       language: 言語
       datetime_title: 日付と時刻
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: コードが無効または期限切れです。
     mfa_expired: 検証セッションの有効期限が切れました。再度サインインします。
     mfa_delivery: コードを送信できませんでした。後でもう一度試してください。
+    totp_enabled: "認証アプリを接続しました。"
+    totp_disabled: "認証アプリを切断しました。"
+    totp_invalid: "アプリのコードが無効か期限切れです。"
+    totp_unavailable: "このサーバーでは認証アプリのコードは有効になっていません。"
+    totp_already_enabled: "認証アプリはすでに接続されています。先に切断してください。"
   admin:
     user_created: アカウントが作成されました — アクティベーション リンクを送信しました。
     user_created_active: アカウントが作成され、アクティブになりました。以下にパスワードを設定してください。

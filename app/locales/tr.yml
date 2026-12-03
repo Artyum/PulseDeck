@@ -91,10 +91,15 @@ ui:
       forgot_back: Oturum açmak için geri dön
       forgot_sent: Hesap mevcutsa ve engellenmemişse e-postayla bir bağlantı gönderdik.
       mfa_title: E-posta kodu
-      mfa_hint: E-postanıza gönderdiğimiz 6 haneli kodu girin.
+      mfa_hint: "Kodu e-postanıza gönderdik."
       mfa_submit: Kodu onayla
       mfa_trust: '{days} gün boyunca bu cihazda kod isteme'
       mfa_resend: Kodu yeniden gönder
+      mfa_email_ready: "E-postanıza bir kod gönderin, sonra iletideki kodu aşağıya yazın."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-posta"
+      mfa_send: "Kodu gönder"
+      mfa_totp_hint: "Google Authenticator veya uyumlu bir uygulamadaki 6 haneli kodu girin."
     activate:
       title_pending: Hesap aktivasyonu
       title_reset: Şifreyi ayarla
@@ -140,12 +145,14 @@ ui:
       password: Şifreyi değiştir
       notifications: Bildirimler
       appearance: Görünüm
+      security: "Güvenlik"
     title:
       profile: Profil
       data: Hesap verileri
       password: Şifreyi değiştir
       notifications: Bildirimler
       appearance: Görünüm
+      security: "Güvenlik"
     field:
       first_name: Ad
       last_name: Soyadı
@@ -164,6 +171,19 @@ ui:
       set: Şifreyi ayarla
       send_activation: Aktivasyon bağlantısını gönder
       send_reset: Şifre sıfırlama bağlantısını gönder
+    security:
+      section: "İki adımlı doğrulama"
+      unavailable: "Kimlik doğrulama uygulaması kodları bu sunucuda açık değil. Yalnızca e-posta kodu kullanılabilir."
+      pending_hint: "QR kodu Google Authenticator veya başka bir TOTP uygulamasıyla tarayın ve gösterilen 6 haneli kodla onaylayın."
+      qr_label: "Kimlik doğrulama uygulaması için QR kod"
+      manual_key: "Kodu tarayamıyorsanız bu anahtarı elle girin:"
+      confirm_label: "Uygulamadaki kod"
+      confirm_submit: "Onayla ve aç"
+      on_hint: "Bir kimlik doğrulama uygulaması bağlı. E-posta koduyla veya uygulama koduyla giriş yapabilirsiniz."
+      disconnect_section: "Bağlantıyı kes"
+      password_label: "Parolayla onayla"
+      disable: "Kimlik doğrulama uygulamasının bağlantısını kes"
+      broken: "Kayıtlı sır, sunucunun geçerli anahtarıyla çözülemiyor. Bir yöneticiye başvurun."
     settings:
       language: Dil
       datetime_title: Tarih ve saat
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Geçersiz veya süresi dolmuş kod.
     mfa_expired: Doğrulama oturumunun süresi doldu. Tekrar oturum açın.
     mfa_delivery: Kod gönderilemedi. Lütfen daha sonra tekrar deneyin.
+    totp_enabled: "Kimlik doğrulama uygulaması bağlandı."
+    totp_disabled: "Kimlik doğrulama uygulamasının bağlantısı kesildi."
+    totp_invalid: "Geçersiz veya süresi dolmuş uygulama kodu."
+    totp_unavailable: "Kimlik doğrulama uygulaması kodları bu sunucuda açık değil."
+    totp_already_enabled: "Bir kimlik doğrulama uygulaması zaten bağlı. Önce bağlantısını kesin."
   admin:
     user_created: Hesap oluşturuldu — bir etkinleştirme bağlantısı gönderdik.
     user_created_active: Hesap oluşturuldu ve aktif — aşağıda bir şifre belirleyin.

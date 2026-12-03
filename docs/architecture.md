@@ -37,7 +37,9 @@ The session stores `user_id` and `auth_epoch`. On each request the epoch is comp
 
 Passwords are bcrypt with 12 rounds. The configured maximum length is 72 bytes, which is the bcrypt input limit.
 
-`MFA_ENABLED` adds a second step: a 6-digit code, 10 minutes, 5 attempts, delivered through the same outbox at auth priority. Device trust is a separate cookie. `MFA_TTL` is how long that browser may skip the code.
+`MFA_ENABLED` adds a second step: a 6-digit code, 10 minutes, 5 attempts, delivered through the same outbox at auth priority. Device trust is a separate cookie. `MFA_TTL` is how long that browser may skip the code. The pending MFA session expires after 15 minutes and no longer returns a user.
+
+`MFA_TOTP_KEYS` adds an optional authenticator-app method next to email. Each user’s secret is random and stored only as AES-256-GCM ciphertext (`mfa_totp_secrets.secret_enc`), with a random 12-byte nonce and AAD binding the user id, purpose, and key version. The keyring in env supports several versions; new secrets use `MFA_TOTP_ACTIVE_KEY`. Code checks use a +/-1 step window and a conditional `UPDATE` on `last_used_step`, so the same code cannot be accepted twice. Email remains available, which means mailbox takeover still passes MFA.
 
 ## Authorization
 

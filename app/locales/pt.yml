@@ -91,10 +91,15 @@ ui:
       forgot_back: Voltar para fazer login
       forgot_sent: Se a conta existir e não estiver bloqueada, enviamos um link por e-mail.
       mfa_title: Código de e-mail
-      mfa_hint: Digite o código de 6 dígitos que enviamos para seu e-mail.
+      mfa_hint: "Enviámos o código para o seu e-mail."
       mfa_submit: Confirmar código
       mfa_trust: Não peça um código neste dispositivo por {days} dias
       mfa_resend: Reenviar código
+      mfa_email_ready: "Envie um código para o seu e-mail e introduza abaixo o código da mensagem."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-mail"
+      mfa_send: "Enviar código"
+      mfa_totp_hint: "Introduza o código de 6 dígitos do Google Authenticator ou de uma aplicação compatível."
     activate:
       title_pending: Ativação de conta
       title_reset: Definir senha
@@ -140,12 +145,14 @@ ui:
       password: Alterar senha
       notifications: Notificações
       appearance: Aparência
+      security: "Segurança"
     title:
       profile: Perfil
       data: Dados da conta
       password: Alterar senha
       notifications: Notificações
       appearance: Aparência
+      security: "Segurança"
     field:
       first_name: Primeiro nome
       last_name: Sobrenome
@@ -164,6 +171,19 @@ ui:
       set: Definir senha
       send_activation: Enviar link de ativação
       send_reset: Enviar link de redefinição de senha
+    security:
+      section: "Verificação em dois passos"
+      unavailable: "Os códigos da aplicação de autenticação não estão ativos neste servidor. Só está disponível o código por e-mail."
+      pending_hint: "Leia o código QR com o Google Authenticator ou outra aplicação TOTP e confirme com o código de 6 dígitos apresentado."
+      qr_label: "Código QR para a aplicação de autenticação"
+      manual_key: "Se não conseguir ler o código, introduza esta chave manualmente:"
+      confirm_label: "Código da aplicação"
+      confirm_submit: "Confirmar e ativar"
+      on_hint: "Uma aplicação de autenticação está ligada. Pode iniciar sessão com o código de e-mail ou com o da aplicação."
+      disconnect_section: "Desligar"
+      password_label: "Confirmar com a palavra-passe"
+      disable: "Desligar a aplicação de autenticação"
+      broken: "O segredo guardado não pode ser desencriptado com a chave atual do servidor. Contacte um administrador."
     settings:
       language: Idioma
       datetime_title: Data e hora
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Código inválido ou expirado.
     mfa_expired: A sessão de verificação expirou. Faça login novamente.
     mfa_delivery: Não foi possível enviar o código. Por favor, tente novamente mais tarde.
+    totp_enabled: "Aplicação de autenticação ligada."
+    totp_disabled: "Aplicação de autenticação desligada."
+    totp_invalid: "Código da aplicação inválido ou expirado."
+    totp_unavailable: "Os códigos da aplicação de autenticação não estão ativos neste servidor."
+    totp_already_enabled: "Já existe uma aplicação de autenticação ligada. Desligue-a primeiro."
   admin:
     user_created: Conta criada — enviamos um link de ativação.
     user_created_active: Conta criada e ativa — defina uma senha abaixo.

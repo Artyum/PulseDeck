@@ -48,8 +48,13 @@ class Settings(BaseSettings):
     security_hsts_enabled: bool = False
     auth_login_rate_limit: str = "10/minute"
     auth_mfa_resend_rate_limit: str = "5/minute"
+    auth_mfa_totp_rate_limit: str = "10/minute"
     mfa_enabled: bool = False
     mfa_ttl: str = "30d"
+    mfa_totp_key: str = Field(default="", validation_alias="MFA_TOTP_KEY")
+    mfa_totp_keys: str = Field(default="", validation_alias="MFA_TOTP_KEYS")
+    mfa_totp_active_key: str = Field(default="", validation_alias="MFA_TOTP_ACTIVE_KEY")
+
     auth_forgot_password_rate_limit: str = "5/minute"
     auth_activate_rate_limit: str = "10/minute"
     auth_admin_user_create_rate_limit: str = "20/minute"
@@ -166,6 +171,20 @@ class Settings(BaseSettings):
             raise ValueError(
                 "MFA_ENABLED requires SMTP when ENVIRONMENT is preprod or prod"
             )
+        if self.mfa_totp_available:
+            from app.utils.totp_keyring import TotpKeyringError, parse_keyring
+
+            try:
+                parse_keyring(
+                    single=self.mfa_totp_key,
+                    multi=self.mfa_totp_keys,
+                    active=self.mfa_totp_active_key,
+                )
+            except TotpKeyringError as exc:
+                raise ValueError(str(exc)) from exc
+            if not self.mfa_enabled:
+                raise ValueError("MFA_TOTP_KEY/MFA_TOTP_KEYS require MFA_ENABLED=true")
+
         if self.smtp_use_ssl and self.smtp_use_starttls:
             raise ValueError(
                 "SMTP_USE_SSL and SMTP_USE_STARTTLS cannot both be enabled"
@@ -183,6 +202,22 @@ class Settings(BaseSettings):
         from app.utils.mfa_ttl import parse_mfa_ttl_days
 
         return parse_mfa_ttl_days(self.mfa_ttl)
+
+    @property
+    def mfa_totp_available(self) -> bool:
+        return bool(
+            (self.mfa_totp_keys or "").strip() or (self.mfa_totp_key or "").strip()
+        )
+
+    @property
+    def mfa_totp_keyring(self) -> tuple[dict[int, bytes], int]:
+        from app.utils.totp_keyring import parse_keyring
+
+        return parse_keyring(
+            single=self.mfa_totp_key,
+            multi=self.mfa_totp_keys,
+            active=self.mfa_totp_active_key,
+        )
 
     @property
     def smtp_configured(self) -> bool:

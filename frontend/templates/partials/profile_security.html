@@ -1,0 +1,76 @@
+{% from "partials/icons.html" import icon %}
+<section class="admin-section">
+  <h2 class="issue-section-title">
+    <span class="section-icon" aria-hidden="true">{{ icon("lock") }}</span>
+    {{ t("ui.profile.security.section") }}
+  </h2>
+  {% if totp_state == "unavailable" %}
+    <div class="totp-panel">
+      <p class="admin-field-hint">{{ t("ui.profile.security.unavailable") }}</p>
+    </div>
+  {% elif totp_state == "pending" %}
+    <div class="totp-panel">
+      <p>{{ t("ui.profile.security.pending_hint") }}</p>
+      <div class="totp-qr"
+           role="img"
+           aria-label="{{ t('ui.profile.security.qr_label') }}"
+           data-totp-uri="{{ totp_uri }}"></div>
+      <div class="totp-backup">
+        <p class="admin-field-hint">{{ t("ui.profile.security.manual_key") }}</p>
+        <code class="totp-secret">{{ totp_secret }}</code>
+      </div>
+      <form method="post"
+            action="{{ url_for('profile_totp_confirm') }}"
+            class="admin-form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="admin-field">
+          <label class="label" for="totp_code">{{ t("ui.profile.security.confirm_label") }}</label>
+          <input id="totp_code"
+                 name="totp_code"
+                 class="input"
+                 inputmode="numeric"
+                 autocomplete="one-time-code"
+                 maxlength="6"
+                 required>
+        </div>
+        <div class="admin-form-actions">
+          <button type="submit" class="btn btn-primary">{{ t("ui.profile.security.confirm_submit") }}</button>
+        </div>
+      </form>
+    </div>
+  {% elif totp_state == "on" %}
+    <div class="totp-panel">
+      <p>{{ t("ui.profile.security.on_hint") }}</p>
+    </div>
+  {% else %}
+    <div class="totp-panel">
+      <p class="alert alert-error">{{ t("ui.profile.security.broken") }}</p>
+    </div>
+  {% endif %}
+</section>
+{% if totp_state == "on" %}
+  <section class="admin-section">
+    <h2 class="issue-section-title">{{ t("ui.profile.security.disconnect_section") }}</h2>
+    <form method="post"
+          action="{{ url_for('profile_totp_disable') }}"
+          class="admin-form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="admin-field">
+        <label class="label" for="current_password">{{ t("ui.profile.security.password_label") }}</label>
+        <input id="current_password"
+               name="current_password"
+               type="password"
+               class="input"
+               autocomplete="current-password"
+               required>
+      </div>
+      <div class="admin-form-actions">
+        <button type="submit" class="btn btn-secondary">{{ t("ui.profile.security.disable") }}</button>
+      </div>
+    </form>
+  </section>
+{% endif %}
+{% if totp_state == "pending" %}
+  <script src="{{ static_url('vendor/qrcode.min.js') }}" defer></script>
+  <script src="{{ static_url('js/mfa-setup.js') }}" defer></script>
+{% endif %}

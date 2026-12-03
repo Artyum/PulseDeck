@@ -456,10 +456,34 @@
     if (prev) prev.focus();
   });
 
+  function mfaFocus(panel) {
+    if (!panel) return;
+    var focusEl = panel.querySelector(".mfa-digit, input[name='totp_code']");
+    if (focusEl) focusEl.focus();
+  }
+
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    var btn = target instanceof Element ? target.closest("[data-mfa-tab]") : null;
+    if (!btn) return;
+    var root = btn.closest("[data-auth-panel='mfa']");
+    if (!root) return;
+    var name = btn.getAttribute("data-mfa-tab");
+    root.querySelectorAll("[data-mfa-tab]").forEach(function (tab) {
+      var on = tab === btn;
+      tab.classList.toggle("btn-primary", on);
+      tab.classList.toggle("btn-secondary", !on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    root.querySelectorAll("[data-mfa-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-mfa-panel") !== name;
+    });
+    mfaFocus(root.querySelector("[data-mfa-panel]:not([hidden])"));
+  });
+
   var mfaPanel = document.querySelector("[data-auth-panel='mfa']");
   if (mfaPanel && !mfaPanel.hidden) {
-    var firstDigit = mfaPanel.querySelector(".mfa-digit");
-    if (firstDigit) firstDigit.focus();
+    mfaFocus(mfaPanel.querySelector("[data-mfa-panel]:not([hidden])") || mfaPanel);
   }
 
   function clearFieldFeedback(control) {

@@ -7,3 +7,4 @@ ruff==0.16.8
 basedpyright==1.40.1
 djlint==1.46.1
 pip-audit==2.10.1
+cachecontrol==0.15.0

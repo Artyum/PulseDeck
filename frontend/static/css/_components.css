@@ -5839,6 +5839,15 @@
     font-size: 0.875rem;
   }
 
+  .auth-card .mfa-trust {
+    padding-top: 1rem;
+  }
+
+  .auth-card .mfa-submit {
+    width: fit-content;
+    margin-inline: auto;
+  }
+
   .auth-switch {
     display: block;
     width: 100%;
@@ -5856,6 +5865,49 @@
 
   .auth-switch:hover {
     color: var(--color-pulse);
+  }
+
+  .totp-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    max-width: calc(56 * var(--layout-rem));
+  }
+
+  .totp-backup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .totp-qr {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.85rem;
+    background: #fff;
+    border-radius: 0.35rem;
+  }
+
+  .totp-qr svg {
+    display: block;
+    width: 12.5rem;
+    height: 12.5rem;
+    max-width: 100%;
+  }
+
+  .totp-secret {
+    display: block;
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-frame);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    word-break: break-all;
+    user-select: all;
   }
 
   .auth-brand {

@@ -34,6 +34,6 @@ On a single ticket:
 
 Sign-in is email and password. Active, activated accounts can sign in. Pending accounts use the activation link or **Forgot your password**. Unblock a blocked account to restore sign-in.
 
-When `MFA_ENABLED` is on, the next step is a 6-digit code sent by email, unless this browser was trusted. Trust lasts for `MFA_TTL`. See [Configuration](configuration.md).
+When `MFA_ENABLED` is on, the next step is a 6-digit code sent by email, unless this browser was trusted. Trust lasts for `MFA_TTL`. A user may also connect an authenticator app in **Profile → Security**; the app code is then accepted on the same screen. Email stays available. See [Configuration](configuration.md).
 
 Previous: [Configuration](configuration.md) · Next: [Portal](portal.md)

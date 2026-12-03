@@ -91,10 +91,15 @@ ui:
       forgot_back: Torna per accedere
       forgot_sent: Se l'account esiste e non è bloccato, abbiamo inviato un collegamento via email.
       mfa_title: Codice e-mail
-      mfa_hint: Inserisci il codice di 6 cifre che abbiamo inviato alla tua email.
+      mfa_hint: "Abbiamo inviato il codice alla tua e-mail."
       mfa_submit: Conferma il codice
       mfa_trust: Non chiedere un codice su questo dispositivo per {days} giorni
       mfa_resend: Invia nuovamente il codice
+      mfa_email_ready: "Invia un codice alla tua e-mail, poi inseriscilo qui sotto."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-mail"
+      mfa_send: "Invia codice"
+      mfa_totp_hint: "Inserisci il codice a 6 cifre di Google Authenticator o di un'app compatibile."
     activate:
       title_pending: Attivazione dell'account
       title_reset: Imposta la password
@@ -140,12 +145,14 @@ ui:
       password: Cambia password
       notifications: Notifiche
       appearance: Aspetto
+      security: "Sicurezza"
     title:
       profile: Profilo
       data: Dati del conto
       password: Cambia password
       notifications: Notifiche
       appearance: Aspetto
+      security: "Sicurezza"
     field:
       first_name: Nome
       last_name: Cognome
@@ -164,6 +171,19 @@ ui:
       set: Imposta la password
       send_activation: Invia collegamento di attivazione
       send_reset: Invia il collegamento per la reimpostazione della password
+    security:
+      section: "Verifica in due passaggi"
+      unavailable: "I codici dell'app di autenticazione non sono attivi su questo server. È disponibile solo il codice e-mail."
+      pending_hint: "Scansiona il codice QR con Google Authenticator o un'altra app TOTP, poi conferma con il codice a 6 cifre mostrato."
+      qr_label: "Codice QR per l'app di autenticazione"
+      manual_key: "Se non puoi scansionare il codice, inserisci questa chiave manualmente:"
+      confirm_label: "Codice dall'app"
+      confirm_submit: "Conferma e attiva"
+      on_hint: "Un'app di autenticazione è collegata. Puoi accedere con il codice e-mail o con il codice dell'app."
+      disconnect_section: "Scollega"
+      password_label: "Conferma con la password"
+      disable: "Scollega l'app di autenticazione"
+      broken: "Il segreto salvato non può essere decifrato con la chiave attuale del server. Contatta un amministratore."
     settings:
       language: Lingua
       datetime_title: Data e ora
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Codice non valido o scaduto.
     mfa_expired: Sessione di verifica scaduta. Accedi di nuovo.
     mfa_delivery: Impossibile inviare il codice. Per favore riprova più tardi.
+    totp_enabled: "App di autenticazione collegata."
+    totp_disabled: "App di autenticazione scollegata."
+    totp_invalid: "Codice dell'app non valido o scaduto."
+    totp_unavailable: "I codici dell'app di autenticazione non sono attivi su questo server."
+    totp_already_enabled: "Un'app di autenticazione è già collegata. Scollegala prima."
   admin:
     user_created: 'Account creato: abbiamo inviato un collegamento di attivazione.'
     user_created_active: 'Account creato e attivo: imposta una password di seguito.'

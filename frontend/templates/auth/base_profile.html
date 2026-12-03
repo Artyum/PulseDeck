@@ -30,6 +30,11 @@
             <span class="section-icon" aria-hidden="true">{{ icon("appearance") }}</span>
             {{ t("ui.profile.nav.appearance") }}
           </a>
+          <a href="{{ url_for('profile_security_page') }}"
+             class="admin-nav-item{% if section == 'security' %} is-active{% endif %}">
+            <span class="section-icon" aria-hidden="true">{{ icon("lock") }}</span>
+            {{ t("ui.profile.nav.security") }}
+          </a>
         </nav>
       </aside>
       <main class="admin-main">

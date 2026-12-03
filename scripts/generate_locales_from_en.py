@@ -11,7 +11,7 @@ paczce. Brakujące stringi zostają po angielsku do końca tłumaczenia.
   .venv/bin/python scripts/generate_locales_from_en.py --only sk cs hu
   .venv/bin/python scripts/generate_locales_from_en.py
 
-Kody: it pt ru zh ja ko nl tr uk ar sk cs hu.
+Kody: pl de fr es it pt ru zh ja ko nl tr uk ar sk cs hu.
 --delay SEC zmienia pauzę między paczkami (domyślnie 0.4).
 Potem: .venv/bin/python scripts/check_locale_keys.py --write
 """
@@ -39,6 +39,10 @@ SOURCE = LOCALES_DIR / "en.yml"
 DEFAULT_CACHE = ROOT / "mount" / "locale_gen_cache.json"
 
 LOCALES: dict[str, tuple[str, str]] = {
+    "pl": ("Polski", "pl"),
+    "de": ("Deutsch", "de"),
+    "fr": ("Français", "fr"),
+    "es": ("Español", "es"),
     "it": ("Italiano", "it"),
     "pt": ("Português", "pt"),
     "ru": ("Русский", "ru"),
@@ -98,6 +102,34 @@ def load_source() -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise TypeError(f"{SOURCE} must be a YAML mapping")
     return raw
+
+
+def seed_existing(code: str, table: dict[str, str], unique: set[str]) -> int:
+    path = LOCALES_DIR / f"{code}.yml"
+    if not path.is_file():
+        return 0
+    existing = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    added = 0
+
+    def walk(src: Any, dst: Any) -> None:
+        nonlocal added
+        if isinstance(src, dict) and isinstance(dst, dict):
+            for key, value in src.items():
+                if key in dst:
+                    walk(value, dst[key])
+            return
+        if (
+            isinstance(src, str)
+            and isinstance(dst, str)
+            and src in unique
+            and dst != src
+            and not table.get(src)
+        ):
+            table[src] = dst
+            added += 1
+
+    walk(load_source(), existing)
+    return added
 
 
 def source_unique_strings() -> list[str]:
@@ -260,9 +292,13 @@ def run_translate(
     unique: list[str],
     delay: float,
 ) -> None:
+    known = set(unique)
     for code in codes:
         display, target = LOCALES[code]
         table = cache.setdefault(code, {})
+        seeded = seed_existing(code, table, known)
+        if seeded:
+            logger.info("%s: przejęto %d istniejących tłumaczeń z pliku", code, seeded)
         pending = [s for s in unique if s not in table]
         if not pending:
             logger.info("%s (%s): cache kompletny (%d)", code, display, len(unique))

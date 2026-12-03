@@ -7,6 +7,7 @@ import hmac
 import json
 import logging
 import secrets
+import time
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from urllib.parse import urlparse
@@ -32,6 +33,8 @@ CODE_DIGITS = 6
 MAX_ATTEMPTS = 5
 SESSION_MFA_USER_ID_KEY = "mfa_pending_user_id"
 SESSION_MFA_AREA_KEY = "mfa_pending_area"
+SESSION_MFA_AT_KEY = "mfa_pending_at"
+MFA_PENDING_TTL_SECONDS = 15 * 60
 
 
 class MfaDeliveryError(Exception):
@@ -123,6 +126,7 @@ def verify_challenge(db: Session, user_id: int, code: str) -> bool:
 
 def set_pending_mfa(request: Request, user_id: int, *, area: str | None = None) -> None:
     request.session[SESSION_MFA_USER_ID_KEY] = user_id
+    request.session[SESSION_MFA_AT_KEY] = int(time.time())
     if area:
         request.session[SESSION_MFA_AREA_KEY] = area
 
@@ -130,6 +134,14 @@ def set_pending_mfa(request: Request, user_id: int, *, area: str | None = None) 
 def get_pending_mfa_user_id(request: Request) -> int | None:
     raw = request.session.get(SESSION_MFA_USER_ID_KEY)
     if raw is None:
+        return None
+    started = request.session.get(SESSION_MFA_AT_KEY)
+    try:
+        started_int = int(started) if started is not None else 0
+    except (TypeError, ValueError):
+        started_int = 0
+    if started_int <= 0 or int(time.time()) - started_int > MFA_PENDING_TTL_SECONDS:
+        clear_pending_mfa(request)
         return None
     try:
         return int(raw)
@@ -145,6 +157,7 @@ def get_pending_mfa_area(request: Request) -> str | None:
 def clear_pending_mfa(request: Request) -> None:
     request.session.pop(SESSION_MFA_USER_ID_KEY, None)
     request.session.pop(SESSION_MFA_AREA_KEY, None)
+    request.session.pop(SESSION_MFA_AT_KEY, None)
 
 
 def _decode_device_map(raw: str | None) -> dict[str, str]:

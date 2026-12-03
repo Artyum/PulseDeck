@@ -18,12 +18,16 @@ os.environ.pop("ADMIN_EMAIL", None)
 os.environ.pop("ADMIN_PASSWORD", None)
 os.environ["SECURITY_CSRF_ENABLED"] = "false"
 os.environ["MFA_ENABLED"] = "false"
+os.environ.pop("MFA_TOTP_KEYS", None)
+os.environ.pop("MFA_TOTP_KEY", None)
+os.environ.pop("MFA_TOTP_ACTIVE_KEY", None)
 os.environ["LOG_DIR"] = str(_runtime_path / "logs")
 os.environ["UPLOAD_DIR"] = str(_runtime_path / "uploads")
 os.environ["AUTH_LOGIN_RATE_LIMIT"] = "100/minute"
 os.environ["AUTH_FORGOT_PASSWORD_RATE_LIMIT"] = "100/minute"
 os.environ["AUTH_ACTIVATE_RATE_LIMIT"] = "100/minute"
 os.environ["AUTH_ADMIN_USER_CREATE_RATE_LIMIT"] = "100/minute"
+os.environ["AUTH_MFA_TOTP_RATE_LIMIT"] = "100/minute"
 os.environ["UPLOAD_RATE_LIMIT"] = "100/minute"
 
 import pytest

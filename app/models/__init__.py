@@ -11,7 +11,7 @@ from app.models.enums import (
     TicketType,
     UserRole,
 )
-from app.models.mfa import MfaChallenge, MfaTrustedDevice
+from app.models.mfa import MfaChallenge, MfaTotpSecret, MfaTrustedDevice
 from app.models.portal_settings import PortalSetting
 from app.models.ticket import (
     Attachment,
@@ -33,6 +33,7 @@ __all__ = [
     "EmailOutboxStatus",
     "MagicToken",
     "MfaChallenge",
+    "MfaTotpSecret",
     "MfaTrustedDevice",
     "PortalSetting",
     "Project",

@@ -26,6 +26,7 @@ from app.rate_limit import client_ip_key, limiter
 from app.routes.context import render
 from app.services import auth as auth_service
 from app.services import tickets as ticket_service
+from app.services import totp
 from app.services.email import notify_email_confirm
 from app.services.mfa import (
     MfaDeliveryError,
@@ -68,6 +69,10 @@ def _mfa_resend_limit() -> str:
     return get_settings().auth_mfa_resend_rate_limit
 
 
+def _mfa_totp_limit() -> str:
+    return get_settings().auth_mfa_totp_rate_limit
+
+
 def _activate_limit() -> str:
     return get_settings().auth_activate_rate_limit
 
@@ -80,6 +85,9 @@ def _render_login(
     forgot_sent: bool = False,
     next_path: str = "/",
     mfa_pending: bool = False,
+    totp_available: bool = False,
+    mfa_tab: str = "totp",
+    email_code_sent: bool = False,
 ):
     return render(
         request,
@@ -89,7 +97,14 @@ def _render_login(
         forgot_sent=forgot_sent,
         next_path=next_path,
         mfa_pending=mfa_pending,
+        totp_available=totp_available,
+        mfa_tab=mfa_tab,
+        email_code_sent=email_code_sent,
     )
+
+
+def _totp_available_for(db: DbSession, user_id: int) -> bool:
+    return totp.available() and totp.enabled_for(db, user_id)
 
 
 _PROFILE_OK_FLASH = {
@@ -97,6 +112,8 @@ _PROFILE_OK_FLASH = {
     "email_confirm": "flash.auth.email_confirm_sent",
     "password": "flash.auth.password_changed",
     "notifications": "flash.auth.notifications_updated",
+    "totp_enabled": "flash.auth.totp_enabled",
+    "totp_disabled": "flash.auth.totp_disabled",
 }
 
 _PROFILE_PATHS = {
@@ -104,24 +121,68 @@ _PROFILE_PATHS = {
     "password": "/profile/password",
     "notifications": "/profile/notifications",
     "appearance": "/profile/appearance",
+    "security": "/profile/security",
 }
+
+
+def _ensure_totp_pending(db: DbSession, user: User) -> None:
+    if not totp.available() or totp.get_row(db, user.id) is not None:
+        return
+    try:
+        totp.start_enrollment(db, user)
+    except totp.TotpError:
+        logger.exception("TOTP enrollment failed user_id=%s", user.id)
+        return
+    db.commit()
+    logger.info("TOTP enrollment started user_id=%s", user.id)
+
+
+def _security_context(db: DbSession, user: User) -> dict[str, object]:
+    if not totp.available():
+        return {"totp_state": "unavailable"}
+    row = totp.get_row(db, user.id)
+    if row is None:
+        return {"totp_state": "broken"}
+    if row.confirmed_at is None:
+        try:
+            secret = totp.decrypt_secret(row.secret_enc, row.user_id, row.key_version)
+        except totp.TotpError:
+            return {"totp_state": "broken"}
+        return {
+            "totp_state": "pending",
+            "totp_secret": secret,
+            "totp_uri": totp.otpauth_uri(user.email, secret),
+        }
+    return {"totp_state": "on"}
 
 
 def _render_profile(
     request: Request,
     user: User,
+    db: DbSession,
     *,
     section: str = "profile",
     error: str | None = None,
     success: str | None = None,
+    status_code: int = 200,
 ):
-    if section not in ("profile", "password", "notifications", "appearance"):
+    if section not in (
+        "profile",
+        "password",
+        "notifications",
+        "appearance",
+        "security",
+    ):
         section = "profile"
     if success is None:
         ok = (request.query_params.get("ok") or "").strip()
         flash_key = _PROFILE_OK_FLASH.get(ok)
         if flash_key:
             success = t(resolve_lang(request), flash_key)
+    extra: dict[str, object] = {}
+    if section == "security":
+        _ensure_totp_pending(db, user)
+        extra.update(_security_context(db, user))
     return render(
         request,
         "auth/profile.html",
@@ -131,6 +192,8 @@ def _render_profile(
         profile_section=section,
         error=error,
         success=success,
+        status_code=status_code,
+        **extra,
     )
 
 
@@ -225,18 +288,26 @@ def login_submit(
     settings = get_settings()
     if settings.mfa_enabled and not is_trusted_device(db, request, user.id):
         clear_user_session(request, preserve_last_project=True)
-        try:
-            send_challenge_email(db, user, locale=lang)
-        except MfaDeliveryError:
-            db.rollback()
-            return _render_login(
-                request,
-                error=t(lang, "flash.auth.mfa_delivery"),
-                next_path=dest,
-            )
+        totp_flag = _totp_available_for(db, user.id)
+        if not totp_flag:
+            try:
+                send_challenge_email(db, user, locale=lang)
+            except MfaDeliveryError:
+                db.rollback()
+                return _render_login(
+                    request,
+                    error=t(lang, "flash.auth.mfa_delivery"),
+                    next_path=dest,
+                )
+            db.commit()
         set_pending_mfa(request, user.id)
-        db.commit()
-        return _render_login(request, next_path=dest, mfa_pending=True)
+        return _render_login(
+            request,
+            next_path=dest,
+            mfa_pending=True,
+            totp_available=totp_flag,
+            email_code_sent=not totp_flag,
+        )
     return _login_success(request, db, user, dest)
 
 
@@ -274,6 +345,7 @@ def mfa_verify(
         clear_pending_mfa(request)
         return _render_login(request, error=blocked, next_path=dest)
     digits = "".join(ch for ch in f"{d0}{d1}{d2}{d3}{d4}{d5}{code}" if ch.isdigit())
+    totp_flag = _totp_available_for(db, user.id)
     if not verify_challenge(db, user.id, digits):
         db.commit()
         return _render_login(
@@ -281,6 +353,64 @@ def mfa_verify(
             error=t(lang, "flash.auth.mfa_invalid"),
             next_path=dest,
             mfa_pending=True,
+            totp_available=totp_flag,
+            mfa_tab="email",
+            email_code_sent=True,
+        )
+    clear_pending_mfa(request)
+    return _login_success(
+        request,
+        db,
+        user,
+        dest,
+        trust_device=trust_device.lower() in {"on", "true", "1", "yes"},
+    )
+
+
+@router.post("/auth/mfa/totp/verify")
+@limiter.limit(_mfa_totp_limit)
+def mfa_totp_verify(
+    request: Request,
+    db: DbSession,
+    next: Annotated[str, Form()] = "",
+    trust_device: Annotated[str, Form()] = "",
+    totp_code: Annotated[str, Form()] = "",
+):
+    lang = resolve_lang(request)
+    dest = safe_next_path(next)
+    user_id = get_pending_mfa_user_id(request)
+    if user_id is None:
+        return _render_login(
+            request,
+            error=t(lang, "flash.auth.mfa_expired"),
+            next_path=dest,
+        )
+    user = db.get(User, user_id)
+    blocked = (
+        auth_service.login_blocked_reason(user, lang=lang)
+        if user
+        else t(lang, "flash.auth.mfa_expired")
+    )
+    if not user or blocked:
+        clear_pending_mfa(request)
+        return _render_login(request, error=blocked, next_path=dest)
+    if not totp.available() or not totp.enabled_for(db, user.id):
+        return _render_login(
+            request,
+            error=t(lang, "flash.auth.totp_unavailable"),
+            next_path=dest,
+            mfa_pending=True,
+            mfa_tab="totp",
+        )
+    if not totp.verify_login(db, user.id, totp_code):
+        db.commit()
+        return _render_login(
+            request,
+            error=t(lang, "flash.auth.totp_invalid"),
+            next_path=dest,
+            mfa_pending=True,
+            totp_available=True,
+            mfa_tab="totp",
         )
     clear_pending_mfa(request)
     return _login_success(
@@ -325,9 +455,18 @@ def mfa_resend(
             error=t(lang, "flash.auth.mfa_delivery"),
             next_path=dest,
             mfa_pending=True,
+            totp_available=_totp_available_for(db, user.id),
+            mfa_tab="email",
         )
     db.commit()
-    return _render_login(request, next_path=dest, mfa_pending=True)
+    return _render_login(
+        request,
+        next_path=dest,
+        mfa_pending=True,
+        totp_available=_totp_available_for(db, user.id),
+        mfa_tab="email",
+        email_code_sent=True,
+    )
 
 
 @router.post("/auth/forgot-password")
@@ -355,23 +494,119 @@ def logout(request: Request):
 
 
 @router.get("/profile", response_class=HTMLResponse)
-def profile_page(request: Request, user: CurrentUser):
-    return _render_profile(request, user, section="profile")
+def profile_page(request: Request, user: CurrentUser, db: DbSession):
+    return _render_profile(request, user, db, section="profile")
 
 
 @router.get("/profile/password", response_class=HTMLResponse)
-def profile_password_page(request: Request, user: CurrentUser):
-    return _render_profile(request, user, section="password")
+def profile_password_page(request: Request, user: CurrentUser, db: DbSession):
+    return _render_profile(request, user, db, section="password")
 
 
 @router.get("/profile/notifications", response_class=HTMLResponse)
-def profile_notifications_page(request: Request, user: CurrentUser):
-    return _render_profile(request, user, section="notifications")
+def profile_notifications_page(request: Request, user: CurrentUser, db: DbSession):
+    return _render_profile(request, user, db, section="notifications")
 
 
 @router.get("/profile/appearance", response_class=HTMLResponse)
-def profile_appearance_page(request: Request, user: CurrentUser):
-    return _render_profile(request, user, section="appearance")
+def profile_appearance_page(request: Request, user: CurrentUser, db: DbSession):
+    return _render_profile(request, user, db, section="appearance")
+
+
+@router.get("/profile/security", response_class=HTMLResponse)
+def profile_security_page(request: Request, user: CurrentUser, db: DbSession):
+    return _render_profile(request, user, db, section="security")
+
+
+@router.post("/profile/mfa/totp/setup")
+def profile_totp_setup(
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+):
+    lang = resolve_lang(request)
+    if not totp.available():
+        return _render_profile(
+            request,
+            user,
+            db,
+            section="security",
+            error=t(lang, "flash.auth.totp_unavailable"),
+            status_code=400,
+        )
+    secret = totp.start_enrollment(db, user)
+    if secret is None:
+        return _render_profile(
+            request,
+            user,
+            db,
+            section="security",
+            error=t(lang, "flash.auth.totp_already_enabled"),
+            status_code=400,
+        )
+    db.commit()
+    logger.info("TOTP enrollment started user_id=%s", user.id)
+    return RedirectResponse("/profile/security", status_code=303)
+
+
+@router.post("/profile/mfa/totp/confirm")
+@limiter.limit(_mfa_totp_limit)
+def profile_totp_confirm(
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    totp_code: Annotated[str, Form()] = "",
+):
+    lang = resolve_lang(request)
+    if not totp.available():
+        return _render_profile(
+            request,
+            user,
+            db,
+            section="security",
+            error=t(lang, "flash.auth.totp_unavailable"),
+            status_code=400,
+        )
+    if not totp.confirm_enrollment(db, user.id, totp_code):
+        db.commit()
+        return _render_profile(
+            request,
+            user,
+            db,
+            section="security",
+            error=t(lang, "flash.auth.totp_invalid"),
+            status_code=400,
+        )
+    db.commit()
+    logger.info("TOTP enabled user_id=%s", user.id)
+    return _profile_redirect("security", ok="totp_enabled")
+
+
+@router.post("/profile/mfa/totp/disable")
+@limiter.limit(_mfa_totp_limit)
+def profile_totp_disable(
+    request: Request,
+    user: CurrentUser,
+    db: DbSession,
+    current_password: Annotated[str, Form()] = "",
+):
+    lang = resolve_lang(request)
+    if not user.password_hash or not verify_password(
+        current_password, user.password_hash
+    ):
+        return _render_profile(
+            request,
+            user,
+            db,
+            section="security",
+            error=t(lang, "flash.auth.current_password_invalid"),
+            status_code=400,
+        )
+    totp.disable(db, user.id)
+    revoke_trusted_devices(db, user.id)
+    db.commit()
+    logger.info("TOTP disabled user_id=%s", user.id)
+    return _profile_redirect("security", ok="totp_disabled")
 
 
 @router.post("/profile")

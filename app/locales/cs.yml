@@ -91,10 +91,15 @@ ui:
       forgot_back: Zpět k přihlášení
       forgot_sent: Pokud účet existuje a není zablokován, poslali jsme odkaz e-mailem.
       mfa_title: E-mailový kód
-      mfa_hint: Zadejte 6místný kód, který jsme vám zaslali na váš e-mail.
+      mfa_hint: "Kód jsme poslali na váš e-mail."
       mfa_submit: Potvrďte kód
       mfa_trust: Po dobu {days} dnů na tomto zařízení nepožadovat kód
       mfa_resend: Znovu odeslat kód
+      mfa_email_ready: "Pošlete kód na e-mail a potom níže zadejte kód ze zprávy."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-mail"
+      mfa_send: "Odeslat kód"
+      mfa_totp_hint: "Zadejte 6místný kód z Google Authenticator nebo kompatibilní aplikace."
     activate:
       title_pending: Aktivace účtu
       title_reset: Nastavte heslo
@@ -140,12 +145,14 @@ ui:
       password: Změňte heslo
       notifications: Oznámení
       appearance: Vzhled
+      security: "Zabezpečení"
     title:
       profile: Profil
       data: Údaje o účtu
       password: Změňte heslo
       notifications: Oznámení
       appearance: Vzhled
+      security: "Zabezpečení"
     field:
       first_name: Křestní jméno
       last_name: příjmení
@@ -164,6 +171,19 @@ ui:
       set: Nastavte heslo
       send_activation: Odeslat aktivační odkaz
       send_reset: Odeslat odkaz pro obnovení hesla
+    security:
+      section: "Dvoufázové ověření"
+      unavailable: "Kódy z ověřovací aplikace nejsou na tomto serveru zapnuté. K dispozici je jen kód e-mailem."
+      pending_hint: "Naskenujte QR kód v Google Authenticator nebo jiné TOTP aplikaci a potvrďte 6místným kódem, který se zobrazí."
+      qr_label: "QR kód pro ověřovací aplikaci"
+      manual_key: "Pokud kód nemůžete naskenovat, zadejte tento klíč ručně:"
+      confirm_label: "Kód z aplikace"
+      confirm_submit: "Potvrdit a zapnout"
+      on_hint: "Ověřovací aplikace je připojená. Můžete se přihlásit kódem z e-mailu nebo z aplikace."
+      disconnect_section: "Odpojit"
+      password_label: "Potvrdit heslem"
+      disable: "Odpojit ověřovací aplikaci"
+      broken: "Uložené tajemství nelze dešifrovat aktuálním klíčem serveru. Obraťte se na správce."
     settings:
       language: Jazyk
       datetime_title: Datum a čas
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Neplatný kód nebo kód, jehož platnost vypršela.
     mfa_expired: Platnost ověřovací relace vypršela. Znovu se přihlaste.
     mfa_delivery: Kód nelze odeslat. Zkuste to znovu později.
+    totp_enabled: "Ověřovací aplikace je připojená."
+    totp_disabled: "Ověřovací aplikace je odpojená."
+    totp_invalid: "Neplatný nebo prošlý kód z aplikace."
+    totp_unavailable: "Kódy z ověřovací aplikace nejsou na tomto serveru zapnuté."
+    totp_already_enabled: "Ověřovací aplikace je už připojená. Nejdřív ji odpojte."
   admin:
     user_created: Účet vytvořen – odeslali jsme aktivační odkaz.
     user_created_active: Účet vytvořen a aktivní — níže nastavte heslo.

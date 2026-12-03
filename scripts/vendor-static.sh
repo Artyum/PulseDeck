@@ -29,3 +29,8 @@ copy_if_newer \
     "${ROOT}/node_modules/htmx.org/dist/htmx.min.js" \
     "${ROOT}/frontend/static/vendor/htmx.min.js" \
     "htmx.min.js"
+
+copy_if_newer \
+    "${ROOT}/node_modules/qrcode-generator/dist/qrcode.js" \
+    "${ROOT}/frontend/static/vendor/qrcode.min.js" \
+    "qrcode.min.js"

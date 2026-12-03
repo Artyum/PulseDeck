@@ -91,10 +91,15 @@ ui:
       forgot_back: Terug naar inloggen
       forgot_sent: Als het account bestaat en niet is geblokkeerd, hebben we een link per e-mail verzonden.
       mfa_title: E-mailcode
-      mfa_hint: Voer de 6-cijferige code in die we naar uw e-mail hebben gestuurd.
+      mfa_hint: "We hebben de code naar je e-mail gestuurd."
       mfa_submit: Bevestig code
       mfa_trust: Vraag gedurende {days} dagen geen code op dit apparaat
       mfa_resend: Code opnieuw verzenden
+      mfa_email_ready: "Stuur een code naar je e-mail en vul de code uit het bericht hieronder in."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-mail"
+      mfa_send: "Code versturen"
+      mfa_totp_hint: "Vul de 6-cijferige code uit Google Authenticator of een compatibele app in."
     activate:
       title_pending: Accountactivering
       title_reset: Wachtwoord instellen
@@ -140,12 +145,14 @@ ui:
       password: Wachtwoord wijzigen
       notifications: Meldingen
       appearance: Uiterlijk
+      security: "Beveiliging"
     title:
       profile: Profiel
       data: Accountgegevens
       password: Wachtwoord wijzigen
       notifications: Meldingen
       appearance: Uiterlijk
+      security: "Beveiliging"
     field:
       first_name: Voornaam
       last_name: Achternaam
@@ -164,6 +171,19 @@ ui:
       set: Wachtwoord instellen
       send_activation: Activeringslink versturen
       send_reset: Stuur een link voor het opnieuw instellen van het wachtwoord
+    security:
+      section: "Tweestapsverificatie"
+      unavailable: "Codes uit een authenticator-app zijn op deze server niet ingeschakeld. Alleen de e-mailcode is beschikbaar."
+      pending_hint: "Scan de QR-code met Google Authenticator of een andere TOTP-app en bevestig met de getoonde 6-cijferige code."
+      qr_label: "QR-code voor de authenticator-app"
+      manual_key: "Kun je de code niet scannen, voer deze sleutel dan handmatig in:"
+      confirm_label: "Code uit de app"
+      confirm_submit: "Bevestigen en inschakelen"
+      on_hint: "Er is een authenticator-app gekoppeld. Je kunt inloggen met de e-mailcode of de app-code."
+      disconnect_section: "Ontkoppelen"
+      password_label: "Bevestig met je wachtwoord"
+      disable: "Authenticator-app ontkoppelen"
+      broken: "Het opgeslagen geheim kan niet worden ontsleuteld met de huidige serversleutel. Neem contact op met een beheerder."
     settings:
       language: Taal
       datetime_title: Datum en tijd
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Ongeldige of verlopen code.
     mfa_expired: Verificatiesessie verlopen. Meld u opnieuw aan.
     mfa_delivery: Kan de code niet verzenden. Probeer het later opnieuw.
+    totp_enabled: "Authenticator-app gekoppeld."
+    totp_disabled: "Authenticator-app ontkoppeld."
+    totp_invalid: "Ongeldige of verlopen app-code."
+    totp_unavailable: "Codes uit een authenticator-app zijn op deze server niet ingeschakeld."
+    totp_already_enabled: "Er is al een authenticator-app gekoppeld. Ontkoppel die eerst."
   admin:
     user_created: Account aangemaakt - we hebben een activatielink gestuurd.
     user_created_active: Account aangemaakt en actief. Stel hieronder een wachtwoord in.

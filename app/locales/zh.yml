@@ -91,10 +91,15 @@ ui:
       forgot_back: 返回登录
       forgot_sent: 如果该帐户存在且未被阻止，我们已通过电子邮件发送了链接。
       mfa_title: 电子邮件代码
-      mfa_hint: 输入我们发送到您的电子邮件的 6 位数代码。
+      mfa_hint: "验证码已发送到你的邮箱。"
       mfa_submit: 确认码
       mfa_trust: '{days} 天内请勿在此设备上索要验证码'
       mfa_resend: 重新发送代码
+      mfa_email_ready: "先把验证码发到邮箱，再把邮件里的验证码填在下面。"
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "邮箱"
+      mfa_send: "发送验证码"
+      mfa_totp_hint: "输入 Google Authenticator 或兼容应用中的 6 位验证码。"
     activate:
       title_pending: 账户激活
       title_reset: 设置密码
@@ -140,12 +145,14 @@ ui:
       password: 更改密码
       notifications: 通知
       appearance: 外观
+      security: "安全"
     title:
       profile: 公司简介
       data: 账户数据
       password: 更改密码
       notifications: 通知
       appearance: 外观
+      security: "安全"
     field:
       first_name: 名字
       last_name: 姓氏
@@ -164,6 +171,19 @@ ui:
       set: 设置密码
       send_activation: 发送激活链接
       send_reset: 发送密码重置链接
+    security:
+      section: "两步验证"
+      unavailable: "此服务器未启用身份验证器应用验证码。目前只能使用邮箱验证码。"
+      pending_hint: "用 Google Authenticator 或其他 TOTP 应用扫描二维码，再用应用显示的 6 位验证码确认。"
+      qr_label: "身份验证器应用的二维码"
+      manual_key: "如果无法扫描，请手动输入此密钥："
+      confirm_label: "应用中的验证码"
+      confirm_submit: "确认并启用"
+      on_hint: "身份验证器应用已连接。可以使用邮箱验证码或应用验证码登录。"
+      disconnect_section: "断开"
+      password_label: "用密码确认"
+      disable: "断开身份验证器应用"
+      broken: "无法用当前服务器密钥解密已保存的密钥。请联系管理员。"
     settings:
       language: 语言
       datetime_title: 日期和时间
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: 代码无效或过期。
     mfa_expired: 验证会话已过期。再次登录。
     mfa_delivery: 无法发送代码。请稍后重试。
+    totp_enabled: "已连接身份验证器应用。"
+    totp_disabled: "已断开身份验证器应用。"
+    totp_invalid: "应用验证码无效或已过期。"
+    totp_unavailable: "此服务器未启用身份验证器应用验证码。"
+    totp_already_enabled: "身份验证器应用已连接。请先断开。"
   admin:
     user_created: 帐户已创建 - 我们已发送激活链接。
     user_created_active: 帐户已创建并处于活动状态 — 在下面设置密码。

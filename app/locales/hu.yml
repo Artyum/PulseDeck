@@ -91,10 +91,15 @@ ui:
       forgot_back: Vissza a bejelentkezéshez
       forgot_sent: Ha a fiók létezik, és nincs letiltva, küldtünk egy linket e-mailben.
       mfa_title: E-mail kód
-      mfa_hint: Adja meg a 6 számjegyű kódot, amelyet e-mail-címére küldtünk.
+      mfa_hint: "A kódot elküldtük az e-mail-címére."
       mfa_submit: Erősítse meg a kódot
       mfa_trust: Ne kérjen kódot ezen az eszközön {days} napig
       mfa_resend: Kód újraküldése
+      mfa_email_ready: "Küldjön kódot az e-mail-címére, majd írja be alább az üzenetben kapott kódot."
+      mfa_tab_totp: "Authenticator"
+      mfa_tab_email: "E-mail"
+      mfa_send: "Kód küldése"
+      mfa_totp_hint: "Írja be a Google Authenticator vagy egy kompatibilis alkalmazás 6 számjegyű kódját."
     activate:
       title_pending: Fiók aktiválása
       title_reset: Jelszó beállítása
@@ -140,12 +145,14 @@ ui:
       password: Jelszó módosítása
       notifications: Értesítések
       appearance: Megjelenés
+      security: "Biztonság"
     title:
       profile: Profil
       data: Számlaadatok
       password: Jelszó módosítása
       notifications: Értesítések
       appearance: Megjelenés
+      security: "Biztonság"
     field:
       first_name: Keresztnév
       last_name: Vezetéknév
@@ -164,6 +171,19 @@ ui:
       set: Jelszó beállítása
       send_activation: Aktiváló link küldése
       send_reset: Jelszó-visszaállítási link küldése
+    security:
+      section: "Kétlépcsős ellenőrzés"
+      unavailable: "A hitelesítő alkalmazás kódjai nincsenek engedélyezve ezen a kiszolgálón. Csak az e-mailes kód érhető el."
+      pending_hint: "Olvassa be a QR-kódot a Google Authenticatorral vagy egy másik TOTP-alkalmazással, majd erősítse meg a megjelenő 6 számjegyű kóddal."
+      qr_label: "QR-kód a hitelesítő alkalmazáshoz"
+      manual_key: "Ha nem tudja beolvasni a kódot, írja be ezt a kulcsot kézzel:"
+      confirm_label: "Kód az alkalmazásból"
+      confirm_submit: "Megerősítés és bekapcsolás"
+      on_hint: "A hitelesítő alkalmazás csatlakoztatva van. Bejelentkezhet az e-mailes kóddal vagy az alkalmazás kódjával."
+      disconnect_section: "Leválasztás"
+      password_label: "Megerősítés jelszóval"
+      disable: "Hitelesítő alkalmazás leválasztása"
+      broken: "A tárolt titkot nem lehet visszafejteni a kiszolgáló jelenlegi kulcsával. Forduljon egy adminisztrátorhoz."
     settings:
       language: Nyelv
       datetime_title: Dátum és idő
@@ -621,6 +641,11 @@ flash:
     mfa_invalid: Érvénytelen vagy lejárt kód.
     mfa_expired: Az ellenőrző munkamenet lejárt. Jelentkezzen be újra.
     mfa_delivery: Nem sikerült elküldeni a kódot. Kérjük, próbálja újra később.
+    totp_enabled: "A hitelesítő alkalmazás csatlakoztatva."
+    totp_disabled: "A hitelesítő alkalmazás leválasztva."
+    totp_invalid: "Érvénytelen vagy lejárt alkalmazáskód."
+    totp_unavailable: "A hitelesítő alkalmazás kódjai nincsenek engedélyezve ezen a kiszolgálón."
+    totp_already_enabled: "A hitelesítő alkalmazás már csatlakoztatva van. Először válassza le."
   admin:
     user_created: Fiók létrehozva – elküldtük az aktiválási linket.
     user_created_active: Fiók létrehozva és aktív – állítson be egy jelszót alább.
