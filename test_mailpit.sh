@@ -11,7 +11,6 @@ if [[ ! -f "${ENV_FILE}" ]]; then
     exit 1
 fi
 
-exec docker compose --env-file "${ENV_FILE}" -p pulsedeck-dev \
-    -f "${DEPLOY}/docker-compose.dev.yml" run --rm --no-deps \
-    --entrypoint python web scripts/test_smtp.py --mailpit \
+exec docker compose --env-file "${ENV_FILE}" -f "${DEPLOY}/docker-compose.dev.yml" \
+    run --rm --no-deps --entrypoint python web scripts/test_smtp.py --mailpit \
     --smtp-server 192.168.50.50 --smtp-port 1025 "${RECIPIENT}"

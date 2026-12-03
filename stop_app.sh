@@ -3,12 +3,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEPLOY="${ROOT}/deploy"
-ENV_FILE="${DEPLOY}/.env.dev"
-COMPOSE="${DEPLOY}/docker-compose.dev.yml"
 
-if "${ROOT}/scripts/check_css_watch.sh"; then
-    pkill -f "tailwindcss.*frontend/static/css/tailwind.css.*--watch" || true
+watcher_pids="$("${ROOT}/scripts/check_css_watch.sh" || true)"
+if [[ -n "${watcher_pids}" ]]; then
+    kill ${watcher_pids} 2>/dev/null || true
     echo "[CSS] Watcher stopped"
 fi
 
-docker compose --env-file "${ENV_FILE}" -p pulsedeck-dev -f "${COMPOSE}" down --remove-orphans
+docker compose --env-file "${DEPLOY}/.env.dev" -f "${DEPLOY}/docker-compose.dev.yml" down --remove-orphans || true
+docker rm -f pulsedeck_dev pulsedeck_dev_worker pulsedeck_dev_migrate >/dev/null 2>&1 || true

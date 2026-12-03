@@ -6,22 +6,35 @@ cd "${ROOT}"
 VENV="${ROOT}/.venv"
 DEFAULT_PYTEST_OPTS=(-v --tb=line --color=yes --cov=app --cov-report=term-missing)
 
+usage() {
+    cat <<'EOF'
+Usage: ./run_tests.sh [-s|--staged] [-h|--help] [-- pytest-args]
+
+  -s, --staged   only staged tests (tests/**/test_*.py)
+  -h, --help     this help
+
+Remaining arguments are passed to pytest (default flags stay).
+Pytest's own -s (no capture): ./run_tests.sh -- -s
+EOF
+}
+
+STAGED=0
+ARGS=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -h|--help) usage; exit 0 ;;
+        -s|--staged) STAGED=1; shift ;;
+        --) shift; ARGS+=("$@"); break ;;
+        *) ARGS+=("$1"); shift ;;
+    esac
+done
+
 if [[ ! -x "${VENV}/bin/python" ]]; then
     echo "[ERROR] Missing .venv — create: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt" >&2
     exit 1
 fi
 
 "${VENV}/bin/pip" install -q -r requirements-dev.txt
-
-STAGED=0
-ARGS=()
-for arg in "$@"; do
-    if [[ "${arg}" == "--staged" ]]; then
-        STAGED=1
-    else
-        ARGS+=("${arg}")
-    fi
-done
 
 if [[ ${STAGED} -eq 1 ]]; then
     mapfile -t tests < <(git diff --cached --name-only --diff-filter=ACMR -- ':(glob)tests/**/test_*.py')
@@ -31,15 +44,12 @@ if [[ ${STAGED} -eq 1 ]]; then
     fi
     printf '  %s\n' "${tests[@]}"
     echo ""
-    if [[ ${#ARGS[@]} -eq 0 ]]; then
-        set -- "${tests[@]}" "${DEFAULT_PYTEST_OPTS[@]}"
-    else
-        set -- "${tests[@]}" "${ARGS[@]}"
-    fi
+    set -- "${tests[@]}" "${DEFAULT_PYTEST_OPTS[@]}" ${ARGS[@]+"${ARGS[@]}"}
 else
-    set -- "${ARGS[@]+"${ARGS[@]}"}"
-    if [[ $# -eq 0 ]]; then
+    if [[ ${#ARGS[@]} -eq 0 ]]; then
         set -- tests/ "${DEFAULT_PYTEST_OPTS[@]}"
+    else
+        set -- "${ARGS[@]}" "${DEFAULT_PYTEST_OPTS[@]}"
     fi
 fi
 

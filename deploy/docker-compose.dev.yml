@@ -1,3 +1,5 @@
+name: pulsedeck-dev
+
 networks:
   traefik-net:
     external: true

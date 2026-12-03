@@ -13,5 +13,4 @@ fi
 BUILD_ARGS=()
 [[ "${NO_CACHE:-}" == "1" ]] && BUILD_ARGS+=(--no-cache)
 
-docker compose --env-file "${ENV_FILE}" -p pulsedeck-dev -f "${COMPOSE}" \
-    build "${BUILD_ARGS[@]}"
+docker compose --env-file "${ENV_FILE}" -f "${COMPOSE}" build "${BUILD_ARGS[@]}"

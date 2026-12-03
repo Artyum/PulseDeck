@@ -4,5 +4,5 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEPLOY="${ROOT}/deploy"
 
-exec docker compose --env-file "${DEPLOY}/.env.dev" -p pulsedeck-dev \
+exec docker compose --env-file "${DEPLOY}/.env.dev" \
     -f "${DEPLOY}/docker-compose.dev.yml" logs -f "$@"
