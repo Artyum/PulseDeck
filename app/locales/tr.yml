@@ -93,7 +93,7 @@ ui:
       mfa_title: E-posta kodu
       mfa_hint: "Kodu e-postanıza gönderdik."
       mfa_submit: Kodu onayla
-      mfa_trust: '{days} gün boyunca bu cihazda kod isteme'
+      mfa_trust: '{days} gün boyunca kod isteme'
       mfa_resend: Kodu yeniden gönder
       mfa_email_ready: "E-postanıza bir kod gönderin, sonra iletideki kodu aşağıya yazın."
       mfa_tab_totp: "Authenticator"

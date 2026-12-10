@@ -93,7 +93,7 @@ ui:
       mfa_title: Codice e-mail
       mfa_hint: "Abbiamo inviato il codice alla tua e-mail."
       mfa_submit: Conferma il codice
-      mfa_trust: Non chiedere un codice su questo dispositivo per {days} giorni
+      mfa_trust: Non chiedere un codice per {days} giorni
       mfa_resend: Invia nuovamente il codice
       mfa_email_ready: "Invia un codice alla tua e-mail, poi inseriscilo qui sotto."
       mfa_tab_totp: "Authenticator"

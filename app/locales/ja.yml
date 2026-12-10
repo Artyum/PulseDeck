@@ -93,7 +93,7 @@ ui:
       mfa_title: メールコード
       mfa_hint: "コードをメールに送信しました。"
       mfa_submit: コードを確認してください
-      mfa_trust: '{days} 日間、このデバイスでコードを要求しないでください'
+      mfa_trust: '{days} 日間、コードを要求しないでください'
       mfa_resend: コードを再送信する
       mfa_email_ready: "メールにコードを送信し、届いたコードを下に入力してください。"
       mfa_tab_totp: "Authenticator"

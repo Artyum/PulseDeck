@@ -93,7 +93,7 @@ ui:
       mfa_title: E-mailový kód
       mfa_hint: "Kód jsme poslali na váš e-mail."
       mfa_submit: Potvrďte kód
-      mfa_trust: Po dobu {days} dnů na tomto zařízení nepožadovat kód
+      mfa_trust: Po dobu {days} dnů nepožadovat kód
       mfa_resend: Znovu odeslat kód
       mfa_email_ready: "Pošlete kód na e-mail a potom níže zadejte kód ze zprávy."
       mfa_tab_totp: "Authenticator"

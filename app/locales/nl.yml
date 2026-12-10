@@ -93,7 +93,7 @@ ui:
       mfa_title: E-mailcode
       mfa_hint: "We hebben de code naar je e-mail gestuurd."
       mfa_submit: Bevestig code
-      mfa_trust: Vraag gedurende {days} dagen geen code op dit apparaat
+      mfa_trust: Vraag gedurende {days} dagen geen code
       mfa_resend: Code opnieuw verzenden
       mfa_email_ready: "Stuur een code naar je e-mail en vul de code uit het bericht hieronder in."
       mfa_tab_totp: "Authenticator"

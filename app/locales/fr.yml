@@ -93,7 +93,7 @@ ui:
       mfa_title: "Code reçu par e-mail"
       mfa_hint: "Nous avons envoyé le code à votre adresse e-mail."
       mfa_submit: "Confirmer le code"
-      mfa_trust: "Ne plus demander de code sur cet appareil pendant {days} jours"
+      mfa_trust: "Ne plus demander de code pendant {days} jours"
       mfa_resend: "Renvoyer le code"
       mfa_email_ready: "Envoyez un code par e-mail, puis saisissez ci-dessous le code reçu."
       mfa_tab_totp: "Authenticator"

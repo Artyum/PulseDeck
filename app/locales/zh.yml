@@ -93,7 +93,7 @@ ui:
       mfa_title: 电子邮件代码
       mfa_hint: "验证码已发送到你的邮箱。"
       mfa_submit: 确认码
-      mfa_trust: '{days} 天内请勿在此设备上索要验证码'
+      mfa_trust: '{days} 天内请勿索要验证码'
       mfa_resend: 重新发送代码
       mfa_email_ready: "先把验证码发到邮箱，再把邮件里的验证码填在下面。"
       mfa_tab_totp: "Authenticator"

@@ -94,7 +94,7 @@ ui:
       mfa_email_ready: "Send a code to your email, then enter the code from the message below."
       mfa_hint: "We've sent the code to your email."
       mfa_submit: "Confirm code"
-      mfa_trust: "Don't ask for a code on this device for {days} days"
+      mfa_trust: "Don't ask for a code for {days} days"
       mfa_resend: "Resend code"
       mfa_tab_totp: "Authenticator"
       mfa_tab_email: "Email"

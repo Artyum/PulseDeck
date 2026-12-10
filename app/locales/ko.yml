@@ -93,7 +93,7 @@ ui:
       mfa_title: 이메일 코드
       mfa_hint: "코드를 이메일로 보냈습니다."
       mfa_submit: 코드 확인
-      mfa_trust: '{days}일 동안 이 기기에서 코드를 요청하지 마세요.'
+      mfa_trust: '{days}일 동안 코드를 요청하지 마세요.'
       mfa_resend: 코드 재전송
       mfa_email_ready: "이메일로 코드를 보낸 다음 메일에 있는 코드를 아래에 입력하세요."
       mfa_tab_totp: "Authenticator"

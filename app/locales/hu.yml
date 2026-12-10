@@ -93,7 +93,7 @@ ui:
       mfa_title: E-mail kód
       mfa_hint: "A kódot elküldtük az e-mail-címére."
       mfa_submit: Erősítse meg a kódot
-      mfa_trust: Ne kérjen kódot ezen az eszközön {days} napig
+      mfa_trust: Ne kérjen kódot {days} napig
       mfa_resend: Kód újraküldése
       mfa_email_ready: "Küldjön kódot az e-mail-címére, majd írja be alább az üzenetben kapott kódot."
       mfa_tab_totp: "Authenticator"
