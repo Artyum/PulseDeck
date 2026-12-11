@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-mail"
       mfa_send: "Odoslať kód"
       mfa_totp_hint: "Zadajte 6-miestny kód z Google Authenticator alebo kompatibilnej aplikácie."
+      demo_title: "Demonstračná inštancia"
+      demo_body: "Prihláste sa pomocou"
     activate:
       title_pending: Aktivácia účtu
       title_reset: Nastaviť heslo
@@ -364,6 +366,7 @@ ui:
       settings: Nastavenia
     settings:
       title: Nastavenia portálu
+      locked: "Táto demonstračná inštancia neumožňuje meniť nastavenia portálu. Limity sú pevné a pošta je vypnutá."
       nav_aria: Sekcie nastavení portálu
       save: Uložiť
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: Skúšobný e-mail bol odoslaný.
     settings_test_failed: Nepodarilo sa odoslať testovací e-mail – skontrolujte SMTP a protokoly.
     settings_smtp_missing: SMTP nie je nakonfigurovaný — najprv nastavte a uložte server.
+    demo_banner: "Demonstračná inštancia. Pošta vypnutá. Údaje sa resetujú každú noc."
 messages:
   auth:
     passwords_mismatch: Heslá sa musia zhodovať.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: Zadajte platné číslo.
     settings_out_of_range: Táto hodnota je mimo povoleného rozsahu.
     settings_invalid_choice: Vyberte platnú možnosť.
+    settings_locked: "Nastavenia portálu nie je možné v tejto demonstračnej inštancii zmeniť."
+  demo:
+    limit_reached: "Táto demonstračná inštancia dosiahla limit údajov."
   projects:
     name_exists: Projekt s týmto názvom už existuje.
     key_exists: Tento kľúč projektu je už obsadený.

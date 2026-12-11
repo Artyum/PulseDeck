@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "البريد"
       mfa_send: "إرسال الرمز"
       mfa_totp_hint: "أدخل الرمز المكوّن من 6 أرقام من Google Authenticator أو من تطبيق متوافق."
+      demo_title: "نسخة تجريبية"
+      demo_body: "سجّل الدخول بـ"
     activate:
       title_pending: تفعيل الحساب
       title_reset: تعيين كلمة المرور
@@ -364,6 +366,7 @@ ui:
       settings: الإعدادات
     settings:
       title: إعدادات البوابة
+      locked: "لا تسمح هذه النسخة التجريبية بتغيير إعدادات البوابة. الحدود ثابتة والبريد معطّل."
       nav_aria: أقسام إعدادات البوابة
       save: حفظ
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: تم إرسال البريد الإلكتروني التجريبي.
     settings_test_failed: تعذر إرسال البريد الإلكتروني التجريبي — تحقق من SMTP والسجلات.
     settings_smtp_missing: لم يتم تكوين SMTP — قم بتعيين الخادم وحفظه أولاً.
+    demo_banner: "نسخة تجريبية. البريد معطّل. تُعاد البيانات كل ليلة."
 messages:
   auth:
     passwords_mismatch: يجب أن تتطابق كلمات المرور.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: أدخل رقمًا صالحًا.
     settings_out_of_range: هذه القيمة خارج النطاق المسموح به.
     settings_invalid_choice: اختر خيارًا صالحًا.
+    settings_locked: "لا يمكن تغيير إعدادات البوابة في هذه النسخة التجريبية."
+  demo:
+    limit_reached: "وصلت هذه النسخة التجريبية إلى حد البيانات."
   projects:
     name_exists: يوجد بالفعل مشروع بهذا الاسم.
     key_exists: مفتاح المشروع هذا مأخوذ بالفعل.

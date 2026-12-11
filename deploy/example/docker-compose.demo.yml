@@ -1,0 +1,92 @@
+name: pulsedeck-demo
+
+networks:
+  demo:
+
+volumes:
+  demo_pgdata:
+
+x-app: &app
+  image: ${PULSEDECK_IMAGE}
+  pull_policy: missing
+  env_file:
+    - .env.demo
+  networks:
+    - demo
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  mem_limit: 512m
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pulsedeck_demo_db
+    env_file:
+      - .env.demo
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+    networks:
+      - demo
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER:-pulsedeck} -d postgres",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 512m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    <<: *app
+    container_name: pulsedeck_demo_migrate
+    entrypoint: ["/bin/sh", "/app/deploy/entrypoint_migrate.sh"]
+    volumes:
+      - ./data/uploads:/app/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    <<: *app
+    container_name: pulsedeck_demo
+    volumes:
+      - ./data/uploads:/app/data/uploads
+      - ./data/logs:/app/logs
+    ports:
+      - "127.0.0.1:${PULSEDECK_HTTP_PORT:-8000}:${UVICORN_PORT:-8000}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS \"http://127.0.0.1:$${UVICORN_PORT:-8000}/api/health\"",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  reset:
+    <<: *app
+    container_name: pulsedeck_demo_reset
+    entrypoint: ["python", "-m", "app.workers.demo_reset"]
+    volumes:
+      - ./data/uploads:/app/data/uploads
+      - ./data/logs:/app/logs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped

@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db.session import get_db
 from app.middleware.session_sliding import SESSION_ACTIVITY_KEY
 from app.models.enums import UserRole
@@ -124,11 +125,12 @@ def require_user(request: Request, db: DbSession) -> User:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=t(resolve_lang(request), "messages.http.login_required"),
         )
-    cookie = (request.cookies.get(LANG_STORAGE_KEY) or "").strip().lower()
-    if cookie in available_lang_ids() and cookie != user.ui_lang:
-        from app.services import auth as auth_service
+    if not get_settings().demo_mode:
+        cookie = (request.cookies.get(LANG_STORAGE_KEY) or "").strip().lower()
+        if cookie in available_lang_ids() and cookie != user.ui_lang:
+            from app.services import auth as auth_service
 
-        auth_service.update_ui_lang(db, user, cookie)
+            auth_service.update_ui_lang(db, user, cookie)
     return user
 
 

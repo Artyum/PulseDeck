@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-mail"
       mfa_send: "Code versturen"
       mfa_totp_hint: "Vul de 6-cijferige code uit Google Authenticator of een compatibele app in."
+      demo_title: "Demonstratie-instantie"
+      demo_body: "Meld u aan met"
     activate:
       title_pending: Accountactivering
       title_reset: Wachtwoord instellen
@@ -364,6 +366,7 @@ ui:
       settings: Instellingen
     settings:
       title: Portaalinstellingen
+      locked: "Deze demonstratie-instantie staat geen wijziging van portaalinstellingen toe. Limieten zijn vast en mail is uit."
       nav_aria: Portaalinstellingen secties
       save: Opslaan
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: Test-e-mail verzonden.
     settings_test_failed: Kan de test-e-mail niet verzenden. Controleer SMTP en logboeken.
     settings_smtp_missing: SMTP is niet geconfigureerd. Stel eerst een server in en sla deze op.
+    demo_banner: "Demonstratie-instantie. Mail is uit. Gegevens worden elke nacht gereset."
 messages:
   auth:
     passwords_mismatch: De wachtwoorden moeten overeenkomen.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: Voer een geldig nummer in.
     settings_out_of_range: Deze waarde valt buiten het toegestane bereik.
     settings_invalid_choice: Kies een geldige optie.
+    settings_locked: "Portaalinstellingen kunnen op deze demonstratie-instantie niet worden gewijzigd."
+  demo:
+    limit_reached: "Deze demonstratie-instantie heeft de gegevenslimiet bereikt."
   projects:
     name_exists: Er bestaat al een project met deze naam.
     key_exists: Deze projectsleutel is al in gebruik.

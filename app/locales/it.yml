@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-mail"
       mfa_send: "Invia codice"
       mfa_totp_hint: "Inserisci il codice a 6 cifre di Google Authenticator o di un'app compatibile."
+      demo_title: "Istanza dimostrativa"
+      demo_body: "Accedi con"
     activate:
       title_pending: Attivazione dell'account
       title_reset: Imposta la password
@@ -364,6 +366,7 @@ ui:
       settings: Impostazioni
     settings:
       title: Impostazioni del portale
+      locked: "Questa istanza dimostrativa non consente di modificare le impostazioni del portale. I limiti sono fissi e la posta è disattivata."
       nav_aria: Sezioni delle impostazioni del portale
       save: Salva
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: E-mail di prova inviata.
     settings_test_failed: 'Impossibile inviare l''e-mail di prova: controlla SMTP e registri.'
     settings_smtp_missing: 'SMTP non configurato: imposta e salva prima un server.'
+    demo_banner: "Istanza dimostrativa. Posta disattivata. I dati vengono reimpostati ogni notte."
 messages:
   auth:
     passwords_mismatch: Le password devono corrispondere.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: Inserisci un numero valido.
     settings_out_of_range: Tale valore non è compreso nell'intervallo consentito.
     settings_invalid_choice: Scegli un'opzione valida.
+    settings_locked: "Le impostazioni del portale non possono essere modificate in questa istanza dimostrativa."
+  demo:
+    limit_reached: "Questa istanza dimostrativa ha raggiunto il limite di dati."
   projects:
     name_exists: Esiste già un progetto con questo nome.
     key_exists: Questa chiave di progetto è già utilizzata.

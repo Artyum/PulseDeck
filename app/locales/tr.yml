@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-posta"
       mfa_send: "Kodu gönder"
       mfa_totp_hint: "Google Authenticator veya uyumlu bir uygulamadaki 6 haneli kodu girin."
+      demo_title: "Demo örneği"
+      demo_body: "Giriş bilgileri"
     activate:
       title_pending: Hesap aktivasyonu
       title_reset: Şifreyi ayarla
@@ -364,6 +366,7 @@ ui:
       settings: Ayarlar
     settings:
       title: Portal ayarları
+      locked: "Bu demo örneğinde portal ayarları değiştirilemez. Limitler sabittir ve posta kapalıdır."
       nav_aria: Portal ayarları bölümleri
       save: Kaydet
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: Test e-postası gönderildi.
     settings_test_failed: Test e-postası gönderilemedi; SMTP'yi ve günlükleri kontrol edin.
     settings_smtp_missing: SMTP yapılandırılmamış; önce bir sunucuyu ayarlayın ve kaydedin.
+    demo_banner: "Demo örneği. Posta kapalı. Veriler her gece sıfırlanır."
 messages:
   auth:
     passwords_mismatch: Şifrelerin eşleşmesi gerekiyor.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: Geçerli bir numara girin.
     settings_out_of_range: Bu değer izin verilen aralığın dışında.
     settings_invalid_choice: Geçerli bir seçenek seçin.
+    settings_locked: "Bu demo örneğinde portal ayarları değiştirilemez."
+  demo:
+    limit_reached: "Bu demo örneği veri limitine ulaştı."
   projects:
     name_exists: Bu isimde bir proje zaten mevcut.
     key_exists: Bu proje anahtarı zaten alınmış.

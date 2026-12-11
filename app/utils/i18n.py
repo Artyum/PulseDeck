@@ -161,10 +161,15 @@ def resolve_lang(request: Request | None = None, explicit: str | None = None) ->
         cookie = (request.cookies.get(LANG_STORAGE_KEY) or "").strip().lower()
         if cookie in langs:
             return cookie
-        detected = match_accept_language(request.headers.get("accept-language"), langs)
-        if detected:
-            request.state.lang_from_accept = detected
-            return detected
+        from app.config import get_settings
+
+        if not get_settings().demo_mode:
+            detected = match_accept_language(
+                request.headers.get("accept-language"), langs
+            )
+            if detected:
+                request.state.lang_from_accept = detected
+                return detected
     return normalize_lang(None)
 
 

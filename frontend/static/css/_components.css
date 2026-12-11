@@ -5784,6 +5784,52 @@
     padding: 1.75rem;
   }
 
+  .demo-login {
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .demo-login-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .demo-login-hint {
+    margin: 0.2rem 0 0.7rem;
+    font-size: 0.8125rem;
+    color: var(--color-steel);
+  }
+
+  .demo-login-creds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .demo-login-creds .chip {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 550;
+  }
+
+  .demo-banner {
+    margin: 0;
+    padding: 0.4rem 1rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--color-chip-blue-fg);
+    background: var(--color-soft-blue);
+    border-bottom: 1px solid var(--color-chip-blue-border);
+  }
+
   .auth-stack:has([data-auth-panel="mfa"]:not([hidden])),
   .auth-card:has([data-auth-panel="mfa"]:not([hidden])) {
     max-width: 28rem;

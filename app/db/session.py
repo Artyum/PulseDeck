@@ -1,24 +1,37 @@
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 
-settings = get_settings()
+engine: Engine
+SessionLocal: sessionmaker[Session]
 
-_db_url = settings.database_url
-_engine_kwargs: dict[str, object] = {"echo": False}
-if _db_url.startswith("sqlite"):
-    _engine_kwargs["connect_args"] = {"check_same_thread": False}
-else:
-    _engine_kwargs.update(pool_size=10, max_overflow=20, pool_pre_ping=True)
 
-engine = create_engine(_db_url, **_engine_kwargs)
+def _engine_kwargs(url: str) -> dict[str, object]:
+    kwargs: dict[str, object] = {"echo": False}
+    if url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False}
+    else:
+        kwargs.update(pool_size=10, max_overflow=20, pool_pre_ping=True)
+    return kwargs
 
-SessionLocal = sessionmaker(
-    bind=engine, autoflush=False, autocommit=False, class_=Session
-)
+
+def configure_engine(url: str | None = None) -> None:
+    global engine, SessionLocal
+    db_url = url or get_settings().database_url
+    previous = globals().get("engine")
+    if previous is not None:
+        previous.dispose()
+    engine = create_engine(db_url, **_engine_kwargs(db_url))
+    SessionLocal = sessionmaker(
+        bind=engine, autoflush=False, autocommit=False, class_=Session
+    )
+
+
+configure_engine()
 
 
 def get_db() -> Generator[Session, None, None]:

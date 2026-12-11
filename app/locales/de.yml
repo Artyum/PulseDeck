@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-Mail"
       mfa_send: "Code senden"
       mfa_totp_hint: "Geben Sie den 6-stelligen Code aus Google Authenticator oder einer kompatiblen App ein."
+      demo_title: "Demonstrationsinstanz"
+      demo_body: "Anmelden mit"
     activate:
       title_pending: "Kontoaktivierung"
       title_reset: "Passwort festlegen"
@@ -364,6 +366,7 @@ ui:
       settings: "Einstellungen"
     settings:
       title: "Portaleinstellungen"
+      locked: "Diese Demonstrationsinstanz erlaubt keine Änderung der Portaleinstellungen. Limits sind fest, E-Mail ist aus."
       nav_aria: "Bereiche der Portaleinstellungen"
       save: "Speichern"
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: "Test-E-Mail gesendet."
     settings_test_failed: "Die Test-E-Mail konnte nicht gesendet werden — prüfen Sie SMTP und die Protokolle."
     settings_smtp_missing: "SMTP ist nicht konfiguriert — legen Sie zuerst einen Server fest und speichern Sie ihn."
+    demo_banner: "Demonstrationsinstanz. E-Mail ist aus. Daten werden jede Nacht zurückgesetzt."
 messages:
   auth:
     passwords_mismatch: "Die Passwörter müssen übereinstimmen."
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: "Bitte eine gültige Zahl eingeben."
     settings_out_of_range: "Dieser Wert liegt außerhalb des zulässigen Bereichs."
     settings_invalid_choice: "Wählen Sie eine gültige Option."
+    settings_locked: "Portaleinstellungen können auf dieser Demonstrationsinstanz nicht geändert werden."
+  demo:
+    limit_reached: "Diese Demonstrationsinstanz hat ihr Datenlimit erreicht."
   projects:
     name_exists: "Ein Projekt mit diesem Namen existiert bereits."
     key_exists: "Dieser Projektschlüssel ist bereits vergeben."

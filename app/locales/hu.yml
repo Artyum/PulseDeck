@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-mail"
       mfa_send: "Kód küldése"
       mfa_totp_hint: "Írja be a Google Authenticator vagy egy kompatibilis alkalmazás 6 számjegyű kódját."
+      demo_title: "Bemutató példány"
+      demo_body: "Bejelentkezés"
     activate:
       title_pending: Fiók aktiválása
       title_reset: Jelszó beállítása
@@ -364,6 +366,7 @@ ui:
       settings: Beállítások elemre
     settings:
       title: Portál beállításai
+      locked: "Ez a bemutató példány nem engedi a portálbeállítások módosítását. A korlátok rögzítettek, a levelezés ki van kapcsolva."
       nav_aria: A portálbeállítások szakaszai
       save: Mentés
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: Teszt e-mail elküldve.
     settings_test_failed: Nem sikerült elküldeni a teszt e-mailt – ellenőrizze az SMTP-t és a naplókat.
     settings_smtp_missing: Az SMTP nincs konfigurálva – először állítsa be és mentse a szervert.
+    demo_banner: "Bemutató példány. Levelezés kikapcsolva. Az adatok minden éjjel törlődnek."
 messages:
   auth:
     passwords_mismatch: A jelszavaknak egyeznie kell.
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: Adjon meg egy érvényes számot.
     settings_out_of_range: Ez az érték kívül esik a megengedett tartományon.
     settings_invalid_choice: Válasszon egy érvényes opciót.
+    settings_locked: "A portálbeállítások ezen a bemutató példányon nem módosíthatók."
+  demo:
+    limit_reached: "Ez a bemutató példány elérte az adatkorlátot."
   projects:
     name_exists: Már létezik ilyen nevű projekt.
     key_exists: Ez a projektkulcs már foglalt.

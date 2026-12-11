@@ -1,11 +1,11 @@
-ALLOWED_ENVIRONMENTS = frozenset({"development", "preprod", "prod"})
+ALLOWED_ENVIRONMENTS = frozenset({"development", "demo", "preprod", "prod"})
 PROTECTED_ENVIRONMENTS = frozenset({"preprod", "prod"})
 
 
 def normalize_environment(environment: str) -> str:
     value = (environment or "").strip().lower()
     if value not in ALLOWED_ENVIRONMENTS:
-        raise ValueError("ENVIRONMENT must be development, preprod or prod")
+        raise ValueError("ENVIRONMENT must be development, demo, preprod or prod")
     return value
 
 

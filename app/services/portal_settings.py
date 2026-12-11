@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from itsdangerous import BadSignature, URLSafeSerializer
@@ -12,6 +12,9 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import session as db_session
 from app.models.portal_settings import PortalSetting
+from app.services.demo_limits import DEMO_PORTAL
+from app.services.demo_limits import enabled as demo_enabled
+from app.utils.i18n import t
 
 logger = logging.getLogger("pulsedeck.portal_settings")
 
@@ -281,6 +284,12 @@ def _build(db_raw: dict[str, str]) -> PortalSettings:
     return PortalSettings(**values)
 
 
+def _apply_demo_overlay(portal: PortalSettings) -> PortalSettings:
+    if not demo_enabled():
+        return portal
+    return replace(portal, **DEMO_PORTAL)
+
+
 def get_portal_settings(db: Session | None = None) -> PortalSettings:
     global _cache, _cache_at
     now = time.monotonic()
@@ -296,7 +305,7 @@ def get_portal_settings(db: Session | None = None) -> PortalSettings:
         raw = {
             row.key: row.value for row in session.scalars(select(PortalSetting)).all()
         }
-        _cache = _build(raw)
+        _cache = _apply_demo_overlay(_build(raw))
         _cache_at = now
         return _cache
     finally:
@@ -311,6 +320,8 @@ def update_section(
     *,
     lang: str = "en",
 ) -> PortalSettings:
+    if demo_enabled():
+        raise ValueError(t(lang, "messages.admin.settings_locked"))
     keys = SECTION_KEYS.get(section)
     if not keys:
         raise ValueError("unknown section")

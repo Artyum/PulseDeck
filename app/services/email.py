@@ -25,6 +25,7 @@ from app.models.enums import EmailOutboxPriority, EmailOutboxStatus
 from app.models.ticket import Ticket, TicketParticipant
 from app.models.user import User
 from app.services import projects as project_service
+from app.services.demo_limits import enabled as demo_enabled
 from app.services.portal_settings import PortalSettings, get_portal_settings
 from app.services.tickets import is_ticket_watcher
 from app.utils.i18n import DEFAULT_LANG, normalize_lang, t
@@ -222,6 +223,9 @@ def send_email_sync(
     list_unsubscribe_url: str | None = None,
     db: Session | None = None,
 ) -> bool:
+    if demo_enabled():
+        logger.info("ENVIRONMENT=demo — skip SMTP send to %s subject=%s", to, subject)
+        return False
     portal = get_portal_settings(db)
     if not portal.smtp_configured:
         logger.warning("SMTP not configured — skip email to %s subject=%s", to, subject)
@@ -285,6 +289,13 @@ def enqueue_email(
     priority: EmailOutboxPriority = EmailOutboxPriority.TICKET,
     list_unsubscribe_url: str | None = None,
 ) -> None:
+    if demo_enabled():
+        logger.info(
+            "ENVIRONMENT=demo — skip outbox enqueue to %s subject=%s",
+            to_email,
+            subject,
+        )
+        return
     db.add(
         EmailOutbox(
             priority=priority,

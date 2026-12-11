@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "邮箱"
       mfa_send: "发送验证码"
       mfa_totp_hint: "输入 Google Authenticator 或兼容应用中的 6 位验证码。"
+      demo_title: "演示实例"
+      demo_body: "登录账号"
     activate:
       title_pending: 账户激活
       title_reset: 设置密码
@@ -364,6 +366,7 @@ ui:
       settings: 设置
     settings:
       title: 门户设置
+      locked: "此演示实例不允许更改门户设置。限制固定，邮件已关闭。"
       nav_aria: 门户设置部分
       save: 保存
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: 测试电子邮件已发送。
     settings_test_failed: 无法发送测试电子邮件 - 检查 SMTP 和日志。
     settings_smtp_missing: 未配置 SMTP — 首先设置并保存服务器。
+    demo_banner: "演示实例。邮件已关闭。数据每晚重置。"
 messages:
   auth:
     passwords_mismatch: 密码需要匹配。
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: 输入有效号码。
     settings_out_of_range: 该值超出了允许的范围。
     settings_invalid_choice: 选择一个有效的选项。
+    settings_locked: "无法在此演示实例中更改门户设置。"
+  demo:
+    limit_reached: "此演示实例已达到数据上限。"
   projects:
     name_exists: 已存在同名的项目。
     key_exists: 该项目密钥已被占用。

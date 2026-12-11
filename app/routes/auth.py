@@ -27,6 +27,8 @@ from app.routes.context import render
 from app.services import auth as auth_service
 from app.services import tickets as ticket_service
 from app.services import totp
+from app.services.demo_limits import enabled as demo_enabled
+from app.services.demo_limits import reject_demo_write
 from app.services.email import notify_email_confirm
 from app.services.mfa import (
     MfaDeliveryError,
@@ -123,6 +125,12 @@ _PROFILE_PATHS = {
     "appearance": "/profile/appearance",
     "security": "/profile/security",
 }
+
+
+def _demo_profile(section: str, ok: str):
+    if not demo_enabled():
+        return None
+    return _profile_redirect(section, ok=ok)
 
 
 def _ensure_totp_pending(db: DbSession, user: User) -> None:
@@ -239,11 +247,12 @@ def _login_success(
     if trust_device:
         remember_device(db, request, response, user.id)
     auth_service.record_login(db, user)
-    if cookie_lang in available_lang_ids():
-        if cookie_lang != user.ui_lang:
-            auth_service.update_ui_lang(db, user, cookie_lang)
-    else:
-        set_lang_cookie(response, user.ui_lang)
+    if not demo_enabled():
+        if cookie_lang in available_lang_ids():
+            if cookie_lang != user.ui_lang:
+                auth_service.update_ui_lang(db, user, cookie_lang)
+        else:
+            set_lang_cookie(response, user.ui_lang)
     logger.info("Login ok email=%s user_id=%s ip=%s", user.email, user.id, ip)
     return response
 
@@ -477,6 +486,9 @@ def forgot_password(
     email: Annotated[str, Form()],
 ):
     lang = resolve_lang(request)
+    blocked = reject_demo_write(lang)
+    if blocked is not None:
+        return blocked
     user = auth_service.get_user_by_email(db, email)
     if user and auth_service.can_receive_password_link(user):
         auth_service.send_password_link(db, user, lang=lang)
@@ -525,6 +537,8 @@ def profile_totp_setup(
     db: DbSession,
 ):
     lang = resolve_lang(request)
+    if demo_enabled():
+        return RedirectResponse("/profile/security", status_code=303)
     if not totp.available():
         return _render_profile(
             request,
@@ -558,6 +572,9 @@ def profile_totp_confirm(
     totp_code: Annotated[str, Form()] = "",
 ):
     lang = resolve_lang(request)
+    skipped = _demo_profile("security", "totp_enabled")
+    if skipped is not None:
+        return skipped
     if not totp.available():
         return _render_profile(
             request,
@@ -591,6 +608,9 @@ def profile_totp_disable(
     current_password: Annotated[str, Form()] = "",
 ):
     lang = resolve_lang(request)
+    skipped = _demo_profile("security", "totp_disabled")
+    if skipped is not None:
+        return skipped
     if not user.password_hash or not verify_password(
         current_password, user.password_hash
     ):
@@ -623,6 +643,12 @@ def update_profile(
     timezone: Annotated[str, Form()] = "",
 ):
     lang = resolve_lang(request)
+    if demo_enabled():
+        response = _profile_redirect("profile", ok="updated")
+        lang_id = ui_lang.strip().lower()
+        if lang_id in available_lang_ids():
+            set_lang_cookie(response, lang_id)
+        return response
     try:
         auth_service.update_profile_fields(
             db,
@@ -679,6 +705,9 @@ def change_password(
             current_password, user.password_hash
         ):
             raise ValueError(t(lang, "flash.auth.current_password_invalid"))
+        skipped = _demo_profile("password", "password")
+        if skipped is not None:
+            return skipped
         auth_service.set_password(user, new_password, lang=lang)
         auth_service.bump_auth_epoch(user)
         revoke_trusted_devices(db, user.id)
@@ -699,6 +728,9 @@ def update_notifications(
     notify_reply: Annotated[str, Form()] = "",
     notify_ticket_update: Annotated[str, Form()] = "",
 ):
+    skipped = _demo_profile("notifications", "notifications")
+    if skipped is not None:
+        return skipped
     auth_service.update_notification_prefs(
         db,
         user,
@@ -723,6 +755,12 @@ def update_datetime_prefs_auto(
     ui_lang = None
     if cookie_lang not in available_lang_ids() and lang_raw in available_lang_ids():
         ui_lang = lang_raw
+    if demo_enabled():
+        if ui_lang:
+            response = PlainTextResponse("ok")
+            set_lang_cookie(response, ui_lang)
+            return response
+        return Response(status_code=204)
     changed = auth_service.apply_auto_datetime_prefs(
         db,
         user,

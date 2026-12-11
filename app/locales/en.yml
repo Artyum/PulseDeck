@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "Email"
       mfa_send: "Send code"
       mfa_totp_hint: "Enter the 6-digit code from Google Authenticator or a compatible app."
+      demo_title: "Demonstration instance"
+      demo_body: "Sign in with"
     activate:
       title_pending: "Account activation"
       title_reset: "Set password"
@@ -364,6 +366,7 @@ ui:
       settings: "Settings"
     settings:
       title: "Portal settings"
+      locked: "This demonstration instance does not allow changing portal settings. Limits are fixed and mail is off."
       nav_aria: "Portal settings sections"
       save: "Save"
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: "Test email sent."
     settings_test_failed: "Couldn't send the test email — check SMTP and logs."
     settings_smtp_missing: "SMTP is not configured — set and save a server first."
+    demo_banner: "Demonstration instance. Mail is off. Data resets every night."
 messages:
   auth:
     passwords_mismatch: "The passwords need to match."
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: "Enter a valid number."
     settings_out_of_range: "That value is out of the allowed range."
     settings_invalid_choice: "Pick a valid option."
+    settings_locked: "Portal settings cannot be changed on this demonstration instance."
+  demo:
+    limit_reached: "This demonstration instance has reached its data limit."
   projects:
     name_exists: "A project with this name already exists."
     key_exists: "This project key is already taken."

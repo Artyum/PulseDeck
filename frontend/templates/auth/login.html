@@ -10,6 +10,16 @@
   <div class="auth-scene">
     <div class="auth-stack">
       <div class="auth-stack-brand">{{ auth_brand() }}</div>
+      {% if demo_mode %}
+        <aside class="demo-login" role="status">
+          <p class="demo-login-title">{{ t("ui.auth.login.demo_title") }}</p>
+          <p class="demo-login-hint">{{ t("ui.auth.login.demo_body") }}</p>
+          <p class="demo-login-creds">
+            <code class="chip">{{ demo_email }}</code>
+            <code class="chip">{{ demo_password }}</code>
+          </p>
+        </aside>
+      {% endif %}
       <div class="auth-card">
         {% if is_blocking %}
           <p class="alert alert-error mb-4">{{ error }}</p>
@@ -132,26 +142,32 @@
             </div>
             <button type="submit" class="btn btn-primary w-full">{{ t("ui.auth.login.submit") }}</button>
           </form>
-          <button type="button"
-                  class="auth-switch"
-                  data-auth-show="forgot">{{ t("ui.auth.login.forgot_label") }}</button>
+          {% if not demo_mode %}
+            <button type="button"
+                    class="auth-switch"
+                    data-auth-show="forgot">{{ t("ui.auth.login.forgot_label") }}</button>
+          {% endif %}
         </div>
-        <div data-auth-panel="forgot"{% if not forgot_sent %} hidden{% endif %}>
-          <form method="post"
-                action="{{ url_for('forgot_password') }}"
-                class="space-y-4">
-            <div>
-              <label class="label" for="forgot_email">{{ t("ui.auth.login.email") }}</label>
-              <input id="forgot_email"
-                     name="email"
-                     {{ field_attrs("user.email") }}
-                     placeholder="{{ t('ui.auth.login.forgot_placeholder') }}"
-                     class="input mt-1.5">
-            </div>
-            <button type="submit" class="btn btn-primary w-full">{{ t("ui.auth.login.forgot_submit") }}</button>
-          </form>
-          <button type="button" class="auth-switch" data-auth-show="login">{{ t("ui.auth.login.forgot_back") }}</button>
-        </div>
+        {% if not demo_mode %}
+          <div data-auth-panel="forgot"{% if not forgot_sent %} hidden{% endif %}>
+            <form method="post"
+                  action="{{ url_for('forgot_password') }}"
+                  class="space-y-4">
+              <div>
+                <label class="label" for="forgot_email">{{ t("ui.auth.login.email") }}</label>
+                <input id="forgot_email"
+                       name="email"
+                       {{ field_attrs("user.email") }}
+                       placeholder="{{ t('ui.auth.login.forgot_placeholder') }}"
+                       class="input mt-1.5">
+              </div>
+              <button type="submit" class="btn btn-primary w-full">{{ t("ui.auth.login.forgot_submit") }}</button>
+            </form>
+            <button type="button"
+                    class="auth-switch"
+                    data-auth-show="login">{{ t("ui.auth.login.forgot_back") }}</button>
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>

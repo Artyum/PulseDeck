@@ -18,6 +18,7 @@ from app.models.enums import (
 )
 from app.models.ticket import Comment, Tag, Ticket, TicketTag
 from app.models.user import Project, ProjectMember, User
+from app.services.demo_limits import enforce_demo_count
 from app.utils.i18n import DEFAULT_LANG, t
 from app.utils.pagination import PageResult, page_window, paginate_list
 from app.validation import clean, clean_many
@@ -604,6 +605,7 @@ def create_project(
     lang: str | None = None,
 ) -> Project:
     lang = lang or DEFAULT_LANG
+    enforce_demo_count(db, "projects", lang)
     clean_name, clean_key, clean_description = _normalize_project_fields(
         db, name, key, description, lang=lang
     )

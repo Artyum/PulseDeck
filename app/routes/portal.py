@@ -63,7 +63,10 @@ def _upload_max_files() -> int:
 
 
 def _upload_limit() -> str:
-    return get_settings().upload_rate_limit
+    settings = get_settings()
+    if settings.demo_mode:
+        return settings.demo_mutation_rate_limit
+    return settings.upload_rate_limit
 
 
 def _load_project(db: Session, key: str, user: User, *, lang: str) -> Project:

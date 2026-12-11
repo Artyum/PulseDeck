@@ -63,6 +63,9 @@ class Settings(BaseSettings):
         default=72, ge=1, le=72, validation_alias="PASSWORD_MAX_LEN"
     )
     upload_rate_limit: str = "20/minute"
+    demo_mutation_rate_limit: str = Field(
+        default="30/hour", validation_alias="DEMO_MUTATION_RATE_LIMIT"
+    )
     trusted_hosts: str = Field(
         default="localhost,127.0.0.1,pulsedeck.lan", validation_alias="ALLOWED_HOSTS"
     )
@@ -147,10 +150,23 @@ class Settings(BaseSettings):
 
         self.environment = normalize_environment(self.environment)
 
-        if is_protected_environment(self.environment) and (
+        if self.environment == "demo":
+            self.mfa_enabled = False
+            self.mfa_totp_key = ""
+            self.mfa_totp_keys = ""
+            self.mfa_totp_active_key = ""
+            self.smtp_server = ""
+            self.smtp_user = ""
+            self.smtp_pass = ""
+            self.email_from = ""
+
+        if self.environment != "development" and (
             not self.storage_secret or self.storage_secret == _DEV_STORAGE_SECRET
         ):
-            msg = "STORAGE_SECRET must be set to a strong value when ENVIRONMENT=preprod or prod"
+            msg = (
+                "STORAGE_SECRET must be set to a strong value when "
+                "ENVIRONMENT=demo, preprod or prod"
+            )
             raise ValueError(msg)
 
         if self.password_min_len > self.password_max_len:
@@ -220,7 +236,13 @@ class Settings(BaseSettings):
         )
 
     @property
+    def demo_mode(self) -> bool:
+        return self.environment == "demo"
+
+    @property
     def smtp_configured(self) -> bool:
+        if self.demo_mode:
+            return False
         return bool(self.smtp_server.strip())
 
     @property

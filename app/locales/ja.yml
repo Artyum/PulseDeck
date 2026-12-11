@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "メール"
       mfa_send: "コードを送信"
       mfa_totp_hint: "Google Authenticator または対応アプリの6桁のコードを入力してください。"
+      demo_title: "デモインスタンス"
+      demo_body: "サインイン"
     activate:
       title_pending: アカウントのアクティベーション
       title_reset: パスワードを設定する
@@ -364,6 +366,7 @@ ui:
       settings: 設定
     settings:
       title: ポータル設定
+      locked: "このデモインスタンスではポータル設定を変更できません。上限は固定で、メールはオフです。"
       nav_aria: ポータル設定セクション
       save: 保存
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: テストメールが送信されました。
     settings_test_failed: テスト電子メールを送信できませんでした。SMTP とログを確認してください。
     settings_smtp_missing: SMTP が構成されていません。最初にサーバーを設定して保存します。
+    demo_banner: "デモインスタンス。メールはオフです。データは毎晩リセットされます。"
 messages:
   auth:
     passwords_mismatch: パスワードは一致する必要があります。
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: 有効な番号を入力してください。
     settings_out_of_range: その値は許容範囲外です。
     settings_invalid_choice: 有効なオプションを選択してください。
+    settings_locked: "このデモインスタンスではポータル設定を変更できません。"
+  demo:
+    limit_reached: "このデモインスタンスはデータの上限に達しました。"
   projects:
     name_exists: この名前のプロジェクトはすでに存在します。
     key_exists: このプロジェクト キーはすでに使用されています。

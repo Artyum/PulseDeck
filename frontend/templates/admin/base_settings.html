@@ -4,6 +4,9 @@
 {% block title %}{{ app_name }} - {{ t("ui.admin.settings.title") }}{% endblock title %}
 {% block content %}
   {{ app_flash(flash=flash, error=error) }}
+  {% if demo_mode %}
+    <p class="alert mb-4" role="status">{{ t("ui.admin.settings.locked") }}</p>
+  {% endif %}
   <div class="admin-page-head admin-page-head-tabs">
     <h1 class="issue-title">{{ t("ui.admin.settings.title") }}</h1>
     <nav class="admin-tabs" aria-label="{{ t('ui.admin.settings.nav_aria') }}">

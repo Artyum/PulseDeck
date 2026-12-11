@@ -6,6 +6,8 @@ Each ticket has a type, a status, a priority, tags, someone assigned to it, and 
 
 The application, and the translations of its interface, were made with the help of AI. English is the source text. The other languages were generated from it, so a phrase may still sound a little stiff.
 
+A public demonstration instance is at [https://pulsedeck-demo.arwicom.pl](https://pulsedeck-demo.arwicom.pl). Sign-in details are on the login page. Mail is off, and data resets every night.
+
 ## Guides
 
 |                                                 |                                                  |

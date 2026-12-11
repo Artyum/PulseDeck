@@ -100,6 +100,8 @@ ui:
       mfa_tab_email: "E-mail"
       mfa_send: "Wyślij kod"
       mfa_totp_hint: "Wpisz 6-cyfrowy kod z Google Authenticator lub zgodnej aplikacji."
+      demo_title: "Instancja demonstracyjna"
+      demo_body: "Zaloguj się przez"
     activate:
       title_pending: "Aktywacja konta"
       title_reset: "Ustaw hasło"
@@ -364,6 +366,7 @@ ui:
       settings: "Ustawienia"
     settings:
       title: "Ustawienia portalu"
+      locked: "Ta instancja demonstracyjna nie pozwala zmieniać ustawień portalu. Limity są stałe, poczta wyłączona."
       nav_aria: "Sekcje ustawień portalu"
       save: "Zapisz"
       nav:
@@ -660,6 +663,7 @@ flash:
     settings_test_sent: "Mail testowy wysłany."
     settings_test_failed: "Nie udało się wysłać maila testowego — sprawdź SMTP i logi."
     settings_smtp_missing: "SMTP nie jest skonfigurowane — najpierw ustaw i zapisz serwer."
+    demo_banner: "Instancja demonstracyjna. Poczta wyłączona. Dane resetowane co noc."
 messages:
   auth:
     passwords_mismatch: "Hasła muszą być takie same."
@@ -675,6 +679,9 @@ messages:
     settings_invalid_int: "Podaj poprawną liczbę."
     settings_out_of_range: "Wartość poza dozwolonym zakresem."
     settings_invalid_choice: "Wybierz poprawną opcję."
+    settings_locked: "Na instancji demonstracyjnej nie można zmieniać ustawień portalu."
+  demo:
+    limit_reached: "Ta instancja demonstracyjna osiągnęła limit danych."
   projects:
     name_exists: "Projekt o tej nazwie już istnieje."
     key_exists: "Ten klucz projektu jest już zajęty."

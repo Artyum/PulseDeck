@@ -46,6 +46,24 @@ class TestResolveLang:
         )
         assert resolve_lang(request=request) == "pl"
 
+    def test_demo_ignores_accept_language(self, monkeypatch):
+        from app.config import get_settings
+
+        monkeypatch.setattr(get_settings(), "environment", "demo")
+        request = cast(
+            Request,
+            type(
+                "Request",
+                (),
+                {
+                    "cookies": {},
+                    "headers": {"accept-language": "pl,en;q=0.8"},
+                    "state": type("S", (), {})(),
+                },
+            )(),
+        )
+        assert resolve_lang(request=request) == "en"
+
     def test_explicit_overrides_cookie(self):
         request = cast(
             Request, type("Request", (), {"cookies": {"pulsedeck_lang": "pl"}})()

@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
   {% include "partials/app_header.html" %}
+  {% if demo_mode %}
+    <p class="demo-banner" role="status">{{ t("flash.admin.demo_banner") }}</p>
+  {% endif %}
   <main class="app-main">
     {% block content %}
     {% endblock content %}

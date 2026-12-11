@@ -120,6 +120,10 @@ def process_row(db, row: EmailOutbox) -> None:
 
 def run_forever() -> None:
     settings = get_settings()
+    if settings.demo_mode:
+        logger.info("ENVIRONMENT=demo — mail worker disabled")
+        while True:
+            time.sleep(86400)
     _smtp_local_hostname()
     logger.info(
         "Mail worker started idle_ms=%s min_interval_ms=%s max_per_hour=%s max_age_days=%s",

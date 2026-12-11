@@ -13,6 +13,7 @@ from app.models.enums import MagicTokenPurpose, ProjectMemberRole, UserRole
 from app.models.ticket import MagicToken
 from app.models.user import ProjectMember, User
 from app.services import projects as project_service
+from app.services.demo_limits import enforce_demo_count
 from app.services.portal_settings import get_portal_settings
 from app.utils.i18n import DEFAULT_LANG, available_lang_ids, normalize_lang, t
 from app.utils.password import (
@@ -472,6 +473,7 @@ def create_user(
 ) -> User:
     lang = normalize_lang(lang)
     user_lang = normalize_lang(ui_lang or lang)
+    enforce_demo_count(db, "users", lang)
     fn, ln = _require_names(first_name, last_name, lang=lang)
     normalized = clean("user.email", email, lang=lang)
     phone_val = clean("user.phone", phone or "", lang=lang)

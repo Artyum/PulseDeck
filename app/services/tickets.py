@@ -21,6 +21,7 @@ from app.models.ticket import (
     TicketTag,
 )
 from app.models.user import Project, ProjectMember, User
+from app.services.demo_limits import enforce_demo_count
 from app.services.portal_settings import get_portal_settings
 from app.services.projects import (
     can_view_project,
@@ -647,6 +648,7 @@ def create_ticket(
     lang: str | None = None,
 ) -> Ticket:
     lang = lang or DEFAULT_LANG
+    enforce_demo_count(db, "tickets", lang)
     data = _clean_many_or_400(
         db,
         {
@@ -779,6 +781,7 @@ def add_comment(
         raise HTTPException(
             status_code=403, detail=t(lang, "messages.tickets.internal_staff_only")
         )
+    enforce_demo_count(db, "comments", lang)
     text = _clean_or_400(db, "comment.content", content, lang=lang)
     prev_status = ticket.status
     prev_assignee_id = ticket.assignee_id
@@ -1232,6 +1235,7 @@ def _get_or_create_tag(
     )
     if existing:
         return existing
+    enforce_demo_count(db, "tags", lang)
     tag = Tag(project_id=project_id, name=cleaned)
     db.add(tag)
     db.flush()
@@ -1444,6 +1448,7 @@ def add_attachment(
     commit: bool = True,
     actor_id: int | None = None,
 ) -> Attachment:
+    enforce_demo_count(db, "attachments")
     att = Attachment(
         ticket_id=ticket_id,
         comment_id=comment_id,
