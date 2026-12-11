@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: 选择一个用户
     missing_field: 填写{label}
+    too_short: "{label} 太短（最小 {min}）。"
+    too_long: "{label} 太长（最大 {max}）。"
+    invalid: "{label} 无效。"
+    pattern: "{label} 的格式无效。"
+    phone: "输入号码，例如 +48 123 456 789。"
     field:
       user_id: 一个用户
       content: 消息

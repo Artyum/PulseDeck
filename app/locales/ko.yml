@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: 사용자 선택
     missing_field: '{label}을(를) 입력하세요.'
+    too_short: "{label}이(가) 너무 짧습니다(최소 {min})."
+    too_long: "{label}이(가) 너무 깁니다(최대 {max})."
+    invalid: "{label}은(는) 유효하지 않습니다."
+    pattern: "{label}의 형식이 잘못되었습니다."
+    phone: "+48 123 456 789와 같은 숫자를 입력하세요."
     field:
       user_id: 사용자
       content: 메시지

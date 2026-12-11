@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: Selecteer een gebruiker
     missing_field: Vul {label} in
+    too_short: "{label} is te kort (min {min})."
+    too_long: "{label} is te lang (max. {max})."
+    invalid: "{label} is niet geldig."
+    pattern: "{label} heeft een ongeldig formaat."
+    phone: "Voer het nummer in, bijvoorbeeld +48 123 456 789."
     field:
       user_id: een gebruiker
       content: de boodschap

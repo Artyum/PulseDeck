@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: Vyberte používateľa
     missing_field: Vyplňte {label}
+    too_short: "{label} je príliš krátke (min. {min})."
+    too_long: "{label} je príliš dlhé (max. {max})."
+    invalid: "{label} nie je platné."
+    pattern: "{label} má neplatný formát."
+    phone: "Zadajte číslo ako +48 123 456 789."
     field:
       user_id: užívateľ
       content: správu

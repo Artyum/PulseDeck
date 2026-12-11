@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: Selecione um usuário
     missing_field: Preencha {label}
+    too_short: "{label} é muito curto (min {min})."
+    too_long: "{label} é muito longo (máx. {max})."
+    invalid: "{label} não é válido."
+    pattern: "{label} tem um formato inválido."
+    phone: "Digite o número como +48 123 456 789."
     field:
       user_id: um usuário
       content: a mensagem

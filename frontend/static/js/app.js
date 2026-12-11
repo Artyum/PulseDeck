@@ -194,14 +194,56 @@
     return host;
   }
 
+  function constraintField(el) {
+    var field = el.getAttribute("name") || el.id || "required";
+    if (field.indexOf("password") !== -1) return "password";
+    if (field.indexOf("email") !== -1) return "email";
+    if (field.indexOf("phone") !== -1) return "phone";
+    if (field === "project_key") return "key";
+    return field;
+  }
+
   function clientValidityMessage(el) {
-    if (el.validity.valueMissing) {
-      return i18nFormat("validation.missing_field", "Missing {label}", {
-        label: fieldLabel(el.getAttribute("name") || el.id || "required"),
+    var v = el.validity;
+    var label = fieldLabel(constraintField(el));
+    if (v.valueMissing) {
+      return i18nFormat("validation.missing_field", "Missing {label}", { label: label });
+    }
+    if (v.tooShort) {
+      return i18nFormat("validation.too_short", "{label} is too short (min {min}).", {
+        label: label,
+        min: el.minLength,
       });
     }
-    if (el.validity.patternMismatch && el.title) return el.title;
-    return el.validationMessage || i18n("errors.validation", "Invalid form data");
+    if (v.tooLong) {
+      return i18nFormat("validation.too_long", "{label} is too long (max {max}).", {
+        label: label,
+        max: el.maxLength,
+      });
+    }
+    if (v.rangeUnderflow) {
+      return i18nFormat("validation.too_short", "{label} is too short (min {min}).", {
+        label: label,
+        min: el.min,
+      });
+    }
+    if (v.rangeOverflow) {
+      return i18nFormat("validation.too_long", "{label} is too long (max {max}).", {
+        label: label,
+        max: el.max,
+      });
+    }
+    if (v.patternMismatch) {
+      if (el.type === "tel") {
+        return i18n("validation.phone", "Enter the number like +48 123 456 789.");
+      }
+      if (el.title) return el.title;
+      return i18nFormat("validation.pattern", "{label} has an invalid format.", { label: label });
+    }
+    if (v.typeMismatch || v.stepMismatch || v.badInput) {
+      return i18nFormat("validation.invalid", "{label} is not valid.", { label: label });
+    }
+    return i18n("errors.validation", "Invalid form data");
   }
 
   function collectProjectsFieldError(form) {

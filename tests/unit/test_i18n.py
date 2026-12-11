@@ -95,6 +95,15 @@ class TestTranslationsPrefix:
         result = translations_prefix("en", "nonexistent.prefix")
         assert result == {}
 
+    def test_js_length_validity_keys(self):
+        for lang in ("en", "pl"):
+            result = translations_prefix(lang, "js")
+            assert "{min}" in result["validation.too_short"]
+            assert "{max}" in result["validation.too_long"]
+            assert "{label}" in result["validation.invalid"]
+            assert "{label}" in result["validation.pattern"]
+            assert result["validation.phone"]
+
     def test_enum_labels(self):
         from app.utils.i18n import enum_labels
 

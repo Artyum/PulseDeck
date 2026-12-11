@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: Válasszon egy felhasználót
     missing_field: Töltse ki a {label}
+    too_short: "A {label} túl rövid (min {min})."
+    too_long: "A {label} túl hosszú (max. {max})."
+    invalid: "A {label} nem érvényes."
+    pattern: "A {label} formátuma érvénytelen."
+    phone: "Írja be a számot, például +48 123 456 789."
     field:
       user_id: egy felhasználó
       content: az üzenetet

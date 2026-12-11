@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: Bir kullanıcı seçin
     missing_field: '{label} yazın'
+    too_short: "{label} çok kısa (en az {min})."
+    too_long: "{label} çok uzun (maks. {max})."
+    invalid: "{label} geçerli değil."
+    pattern: "{label} geçersiz bir biçime sahip."
+    phone: "+48 123 456 789 gibi numarayı girin."
     field:
       user_id: bir kullanıcı
       content: mesaj

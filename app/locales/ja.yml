@@ -820,6 +820,11 @@ js:
   validation:
     missing_user: ユーザーを選択してください
     missing_field: '{label} を入力してください'
+    too_short: "{label} は短すぎます (最小 {min})。"
+    too_long: "{label} は長すぎます (最大 {max})。"
+    invalid: "{label} は無効です。"
+    pattern: "{label} の形式が無効です。"
+    phone: "+48 123 456 789 のような番号を入力します。"
     field:
       user_id: ユーザー
       content: メッセージ
