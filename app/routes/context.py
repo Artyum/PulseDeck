@@ -159,8 +159,6 @@ def common_context(request: Request, **extra) -> dict:
         "app_base_url": settings.app_base_url,
         "is_dev": settings.environment == "development",
         "demo_mode": settings.demo_mode,
-        "demo_email": settings.admin_email if settings.demo_mode else "",
-        "demo_password": settings.admin_password if settings.demo_mode else "",
         "ui_lang": lang,
         "lang_choices": list_languages(),
         "lang_storage_key": LANG_STORAGE_KEY,

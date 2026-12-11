@@ -10,6 +10,7 @@ def test_cookie_secure() -> None:
     assert cookie_secure("prod") is True
     assert cookie_secure("preprod") is True
     assert cookie_secure("demo") is False
+    assert cookie_secure("demo", public_https=True) is True
     assert cookie_secure("development") is False
     assert cookie_secure("development", public_https=True) is True
 

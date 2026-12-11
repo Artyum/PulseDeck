@@ -7,12 +7,14 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 
 from app.config import get_settings, resolve_upload_dir
+from app.main import build_fastapi_app
 from app.models.email_outbox import EmailOutbox
 from app.models.enums import UserRole
 from app.models.ticket import Ticket
 from app.models.user import Project, User
 from app.services import auth as auth_service
 from app.services import email as email_service
+from app.services import projects as project_service
 from app.services.demo_limits import DEMO_CAPS
 from app.services.demo_seed import (
     reset_demo,
@@ -85,6 +87,55 @@ class TestDemoCaps:
                 activate=True,
             )
         assert exc.value.status_code == 403
+
+    def test_second_admin_forbidden(self, db_session, monkeypatch):
+        _enable_demo(monkeypatch)
+        seed_demo(db_session)
+        with pytest.raises(HTTPException) as exc:
+            auth_service.create_user(
+                db_session,
+                first_name="Pat",
+                last_name="Ng",
+                email="pat.ng@demo.pulsedeck.test",
+                role=UserRole.ADMIN,
+                project_ids=[],
+                lang="en",
+                activate=True,
+            )
+        assert exc.value.status_code == 403
+
+    def test_set_role_forbidden(self, db_session, monkeypatch):
+        _enable_demo(monkeypatch)
+        seed_demo(db_session)
+        user = db_session.scalar(
+            select(User).where(User.email == "jordan.lee@demo.pulsedeck.test")
+        )
+        assert user is not None
+        with pytest.raises(HTTPException) as exc:
+            auth_service.set_user_role(db_session, user, UserRole.ADMIN, lang="en")
+        assert exc.value.status_code == 403
+
+    def test_project_key_and_active_forbidden(self, db_session, monkeypatch):
+        _enable_demo(monkeypatch)
+        seed_demo(db_session)
+        project = db_session.scalar(select(Project).where(Project.key == "WEB"))
+        assert project is not None
+        with pytest.raises(HTTPException) as exc:
+            project_service.update_project(
+                db_session,
+                project,
+                name=project.name,
+                key="HACK",
+                description=project.description,
+                lang="en",
+            )
+        assert exc.value.status_code == 403
+        with pytest.raises(HTTPException) as exc:
+            project_service.set_project_active(db_session, project, active=False)
+        assert exc.value.status_code == 403
+        db_session.refresh(project)
+        assert project.key == "WEB"
+        assert project.is_active is True
 
 
 class TestDemoSeed:
@@ -193,3 +244,17 @@ class TestDemoProfile:
         db_session.refresh(admin)
         assert admin.password_hash == hash_before
         assert admin.notify_new_ticket == notify
+
+
+class TestDemoSessionCookie:
+    def test_https_only_when_demo_https(self, monkeypatch):
+        settings = get_settings()
+        monkeypatch.setattr(settings, "environment", "demo")
+        monkeypatch.setattr(settings, "app_base_url", "https://demo.example.com")
+        from starlette.middleware.sessions import SessionMiddleware
+
+        app = build_fastapi_app()
+        kwargs = next(
+            m.kwargs for m in app.user_middleware if m.cls is SessionMiddleware
+        )
+        assert kwargs["https_only"] is True

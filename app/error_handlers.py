@@ -109,7 +109,9 @@ def register_exception_handlers(app: FastAPI) -> None:
                 return _login_redirect(request)
             if request.headers.get("HX-Request"):
                 return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
-            return RedirectResponse("/", status_code=303)
+            if request.method in ("GET", "HEAD"):
+                return RedirectResponse("/", status_code=303)
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
 
     @app.exception_handler(Exception)

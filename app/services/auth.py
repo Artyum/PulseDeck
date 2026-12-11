@@ -13,7 +13,7 @@ from app.models.enums import MagicTokenPurpose, ProjectMemberRole, UserRole
 from app.models.ticket import MagicToken
 from app.models.user import ProjectMember, User
 from app.services import projects as project_service
-from app.services.demo_limits import enforce_demo_count
+from app.services.demo_limits import enforce_demo_count, reject_demo_identity
 from app.services.portal_settings import get_portal_settings
 from app.utils.i18n import DEFAULT_LANG, available_lang_ids, normalize_lang, t
 from app.utils.password import (
@@ -181,6 +181,7 @@ def create_magic_token(
 def set_user_role(
     db: Session, user: User, role: UserRole, *, lang: str | None = None
 ) -> User:
+    reject_demo_identity(lang)
     if user.role == UserRole.ADMIN and role != UserRole.ADMIN:
         admins = int(
             db.scalar(
@@ -209,6 +210,7 @@ def set_active(
     lang: str | None = None,
 ) -> User:
     lang = lang or DEFAULT_LANG
+    reject_demo_identity(lang)
     if target.id == actor.id:
         raise ValueError(t(lang, "messages.auth.cannot_block_self"))
     if not active:
@@ -371,11 +373,10 @@ def admin_set_email(
 ) -> User:
     lang = lang or DEFAULT_LANG
     normalized = clean("user.email", new_email, lang=lang)
-    if normalized != user.email and email_taken(
-        db, normalized, exclude_user_id=user.id
-    ):
-        raise ValueError(t(lang, "messages.auth.email_taken"))
     if normalized != user.email:
+        reject_demo_identity(lang)
+        if email_taken(db, normalized, exclude_user_id=user.id):
+            raise ValueError(t(lang, "messages.auth.email_taken"))
         invalidate_magic_tokens(db, user.id)
         bump_auth_epoch(user)
     user.email = normalized
@@ -387,6 +388,7 @@ def admin_set_email(
 def admin_set_password(
     db: Session, user: User, password: str, *, lang: str | None = None
 ) -> User:
+    reject_demo_identity(lang)
     set_password(user, password, lang=lang)
     mark_activated(user)
     bump_auth_epoch(user)
@@ -481,6 +483,17 @@ def create_user(
         raise ValueError(t(lang, "messages.auth.user_exists_resend"))
     role_value = clean("user.role", role.value, lang=lang)
     role = UserRole(role_value)
+    if role == UserRole.ADMIN:
+        admins = int(
+            db.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.role == UserRole.ADMIN)
+            )
+            or 0
+        )
+        if admins:
+            reject_demo_identity(lang)
     if role != UserRole.ADMIN:
         resolved_ids = project_service.resolve_project_ids(db, project_ids, lang=lang)
     else:

@@ -52,6 +52,15 @@ def reject_demo_write(lang: str | None = None) -> JSONResponse | None:
     )
 
 
+def reject_demo_identity(lang: str | None = None) -> None:
+    if not enabled():
+        return
+    raise HTTPException(
+        status_code=403,
+        detail=t(lang or DEFAULT_LANG, "messages.admin.settings_locked"),
+    )
+
+
 def enforce_demo_count(db: Session, key: DemoCapKey, lang: str | None = None) -> None:
     if not enabled():
         return

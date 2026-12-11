@@ -91,6 +91,11 @@ def _render_login(
     mfa_tab: str = "totp",
     email_code_sent: bool = False,
 ):
+    settings = get_settings()
+    extra = {}
+    if settings.demo_mode:
+        extra["demo_email"] = settings.admin_email
+        extra["demo_password"] = settings.admin_password
     return render(
         request,
         "auth/login.html",
@@ -102,6 +107,7 @@ def _render_login(
         totp_available=totp_available,
         mfa_tab=mfa_tab,
         email_code_sent=email_code_sent,
+        **extra,
     )
 
 

@@ -383,7 +383,9 @@ def reset_demo() -> None:
 
 
 def seconds_until_daily_reset(now: datetime | None = None, *, hour: int = 3) -> float:
-    local = (now or datetime.now().astimezone()).astimezone()
+    local = now or datetime.now().astimezone()
+    if local.tzinfo is None:
+        local = local.astimezone()
     target = local.replace(hour=hour, minute=0, second=0, microsecond=0)
     if local >= target:
         target += timedelta(days=1)

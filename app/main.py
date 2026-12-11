@@ -4,6 +4,7 @@ import logging
 import mimetypes
 from contextlib import asynccontextmanager
 from typing import cast
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
@@ -24,7 +25,7 @@ from app.middleware.session_sliding import SessionSlidingMiddleware
 from app.rate_limit import client_ip_key, limiter
 from app.routes import admin, auth, health, portal
 from app.utils.i18n import LANG_STORAGE_KEY, set_lang_cookie
-from app.utils.mfa_ttl import is_protected_environment
+from app.utils.mfa_ttl import cookie_secure
 
 logger = logging.getLogger("pulsedeck.app")
 security_logger = logging.getLogger("pulsedeck.security")
@@ -87,7 +88,10 @@ def build_fastapi_app() -> FastAPI:
         session_cookie="pulsedeck_session",
         max_age=settings.session_max_age_seconds,
         same_site="lax",
-        https_only=is_protected_environment(settings.environment),
+        https_only=cookie_secure(
+            settings.environment,
+            urlparse(settings.app_base_url).scheme == "https",
+        ),
     )
 
     mimetypes.add_type("application/manifest+json", ".webmanifest")

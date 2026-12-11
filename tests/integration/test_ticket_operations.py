@@ -60,12 +60,12 @@ class TestAssign:
 
 class TestPriorityType:
     def test_change_priority(
-        self, client, db_session, client_user, project_with_members
+        self, client, db_session, staff_user, project_with_members
     ):
         ticket = make_ticket(
-            db_session, project_with_members, client_user, title="Priority test"
+            db_session, project_with_members, staff_user, title="Priority test"
         )
-        login_client(client)
+        login_staff(client)
         r = client.post(
             f"/t/{project_with_members.key}-{ticket.number}/priority",
             data={"priority": "HIGH"},
@@ -73,14 +73,28 @@ class TestPriorityType:
         )
         assert r.status_code in (200, 303)
 
-    def test_change_type(self, client, db_session, client_user, project_with_members):
+    def test_change_priority_client_blocked(
+        self, client, db_session, client_user, project_with_members
+    ):
         ticket = make_ticket(
-            db_session, project_with_members, client_user, title="Type test"
+            db_session, project_with_members, client_user, title="Priority client"
         )
         login_client(client)
         r = client.post(
-            f"/t/{project_with_members.key}-{ticket.number}/type",
-            data={"type": "QUESTION"},
+            f"/t/{project_with_members.key}-{ticket.number}/priority",
+            data={"priority": "HIGH"},
             follow_redirects=False,
         )
-        assert r.status_code in (200, 303, 422)
+        assert r.status_code == 403
+
+    def test_change_type(self, client, db_session, staff_user, project_with_members):
+        ticket = make_ticket(
+            db_session, project_with_members, staff_user, title="Type test"
+        )
+        login_staff(client)
+        r = client.post(
+            f"/t/{project_with_members.key}-{ticket.number}/type",
+            data={"ticket_type": "QUESTION"},
+            follow_redirects=False,
+        )
+        assert r.status_code in (200, 303)
