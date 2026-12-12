@@ -366,7 +366,7 @@ ui:
       settings: "Ajustes"
     settings:
       title: "Ajustes del portal"
-      locked: "Esta instancia de demostración no permite cambiar la configuración del portal. Los límites son fijos y el correo está desactivado."
+      locked: "Demo — guardado desactivado."
       nav_aria: "Secciones de los ajustes del portal"
       save: "Guardar"
       nav:
@@ -663,7 +663,7 @@ flash:
     settings_test_sent: "Correo de prueba enviado."
     settings_test_failed: "No se ha podido enviar el correo de prueba: revisa el SMTP y los registros."
     settings_smtp_missing: "SMTP no está configurado: indica un servidor y guárdalo primero."
-    demo_banner: "Instancia de demostración. Correo desactivado. Los datos se restablecen cada noche."
+    demo_banner: "Versión de demostración"
 messages:
   auth:
     passwords_mismatch: "Las contraseñas deben coincidir."
@@ -679,7 +679,6 @@ messages:
     settings_invalid_int: "Introduce un número válido."
     settings_out_of_range: "Ese valor está fuera del intervalo permitido."
     settings_invalid_choice: "Elige una opción válida."
-    settings_locked: "No se puede cambiar la configuración del portal en esta instancia de demostración."
   demo:
     limit_reached: "Esta instancia de demostración ha alcanzado su límite de datos."
   projects:

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.deps.auth import AdminUser, DbSession
 from app.routes.context import render
 from app.services import portal_settings as portal_settings_service
-from app.services.demo_limits import reject_demo_write
+from app.services.demo_limits import skip_shared_write
 from app.services.email import send_smtp_test
 from app.utils.i18n import resolve_lang, t
 
@@ -104,9 +104,8 @@ def admin_settings_tickets_save(
     email_confirm_ttl_minutes: Annotated[str, Form()],
 ):
     lang = resolve_lang(request)
-    blocked = reject_demo_write(lang)
-    if blocked is not None:
-        return blocked
+    if skip_shared_write():
+        return RedirectResponse(_path("tickets", ok="saved"), status_code=303)
     form = {
         "ticket_reopen_days": ticket_reopen_days,
         "ticket_description_max_len": ticket_description_max_len,
@@ -151,9 +150,8 @@ def admin_settings_uploads_save(
     upload_max_file_mb: Annotated[str, Form()],
 ):
     lang = resolve_lang(request)
-    blocked = reject_demo_write(lang)
-    if blocked is not None:
-        return blocked
+    if skip_shared_write():
+        return RedirectResponse(_path("uploads", ok="saved"), status_code=303)
     form = {
         "upload_max_files": upload_max_files,
         "upload_max_image_mb": upload_max_image_mb,
@@ -217,9 +215,8 @@ def admin_settings_mail_save(
     email_from: Annotated[str, Form()] = "",
 ):
     lang = resolve_lang(request)
-    blocked = reject_demo_write(lang)
-    if blocked is not None:
-        return blocked
+    if skip_shared_write():
+        return RedirectResponse(_path("mail", ok="saved"), status_code=303)
     values = {
         "smtp_server": smtp_server,
         "smtp_port": smtp_port,
@@ -254,9 +251,8 @@ def admin_settings_mail_test(
     test_email: Annotated[str, Form()] = "",
 ):
     lang = resolve_lang(request)
-    blocked = reject_demo_write(lang)
-    if blocked is not None:
-        return blocked
+    if skip_shared_write():
+        return RedirectResponse(_path("mail", ok="test_sent"), status_code=303)
     to_addr = (test_email or user.email or "").strip()
     if not to_addr:
         return RedirectResponse(_path("mail", ok="test_failed"), status_code=303)

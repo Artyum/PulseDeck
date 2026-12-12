@@ -366,7 +366,7 @@ ui:
       settings: Nastavení
     settings:
       title: Nastavení portálu
-      locked: "Tato demonstrační instance neumožňuje měnit nastavení portálu. Limity jsou pevné a pošta je vypnutá."
+      locked: "Demo — ukládání vypnuto."
       nav_aria: Sekce nastavení portálu
       save: Uložit
       nav:
@@ -663,7 +663,7 @@ flash:
     settings_test_sent: Zkušební e-mail odeslán.
     settings_test_failed: Testovací e-mail se nepodařilo odeslat – zkontrolujte SMTP a protokoly.
     settings_smtp_missing: SMTP není nakonfigurován — nejprve nastavte a uložte server.
-    demo_banner: "Demonstrační instance. Pošta vypnutá. Data se každou noc resetují."
+    demo_banner: "Demoverze"
 messages:
   auth:
     passwords_mismatch: Hesla se musí shodovat.
@@ -679,7 +679,6 @@ messages:
     settings_invalid_int: Zadejte platné číslo.
     settings_out_of_range: Tato hodnota je mimo povolený rozsah.
     settings_invalid_choice: Vyberte platnou možnost.
-    settings_locked: "Nastavení portálu nelze v této demonstrační instanci měnit."
   demo:
     limit_reached: "Tato demonstrační instance dosáhla limitu dat."
   projects:

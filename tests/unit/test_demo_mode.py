@@ -59,6 +59,14 @@ class TestDemoMail:
             smtp.assert_not_called()
             smtp_ssl.assert_not_called()
 
+    def test_mail_worker_exits(self, monkeypatch):
+        _enable_demo(monkeypatch)
+        from app.workers.mail import run_forever
+
+        with pytest.raises(SystemExit) as exc:
+            run_forever()
+        assert exc.value.code == 0
+
 
 class TestDemoPortal:
     def test_overlay_limits(self, db_session, monkeypatch):
@@ -68,6 +76,42 @@ class TestDemoPortal:
         assert portal.upload_max_files == 2
         assert portal.upload_max_image_bytes == 500 * 1024
         assert portal.upload_max_file_bytes == 500 * 1024
+
+
+class TestDemoSettings:
+    def test_tickets_save_fake(self, client, db_session, monkeypatch):
+        _enable_demo(monkeypatch)
+        seed_demo(db_session)
+        login(client, "demo@pulsedeck.test", "DemoUser12!!")
+        r = client.post(
+            "/admin/settings/tickets",
+            data={
+                "ticket_reopen_days": "99",
+                "ticket_description_max_len": "1",
+                "ticket_reply_max_len": "1",
+                "auth_link_ttl_days": "1",
+                "email_confirm_ttl_minutes": "5",
+            },
+            follow_redirects=False,
+        )
+        assert r.status_code == 303
+        invalidate_cache()
+        portal = get_portal_settings(db_session)
+        assert portal.ticket_reopen_days == 7
+
+    def test_mail_test_fake(self, client, db_session, monkeypatch):
+        _enable_demo(monkeypatch)
+        seed_demo(db_session)
+        login(client, "demo@pulsedeck.test", "DemoUser12!!")
+        with patch("app.services.email.smtplib.SMTP") as smtp:
+            r = client.post(
+                "/admin/settings/mail/test",
+                data={"test_email": "a@b.c"},
+                follow_redirects=False,
+            )
+            smtp.assert_not_called()
+        assert r.status_code == 303
+        assert "test_sent" in (r.headers.get("location") or "")
 
 
 class TestDemoCaps:
@@ -91,18 +135,23 @@ class TestDemoCaps:
     def test_second_admin_forbidden(self, db_session, monkeypatch):
         _enable_demo(monkeypatch)
         seed_demo(db_session)
-        with pytest.raises(HTTPException) as exc:
-            auth_service.create_user(
-                db_session,
-                first_name="Pat",
-                last_name="Ng",
-                email="pat.ng@demo.pulsedeck.test",
-                role=UserRole.ADMIN,
-                project_ids=[],
-                lang="en",
-                activate=True,
-            )
-        assert exc.value.status_code == 403
+        project = db_session.scalar(select(Project).where(Project.key == "WEB"))
+        assert project is not None
+        user = auth_service.create_user(
+            db_session,
+            first_name="Pat",
+            last_name="Ng",
+            email="pat.ng@demo.pulsedeck.test",
+            role=UserRole.ADMIN,
+            project_ids=[project.id],
+            lang="en",
+            activate=True,
+        )
+        assert user.role == UserRole.USER
+        admins = db_session.scalar(
+            select(func.count()).select_from(User).where(User.role == UserRole.ADMIN)
+        )
+        assert admins == 1
 
     def test_set_role_forbidden(self, db_session, monkeypatch):
         _enable_demo(monkeypatch)
@@ -111,28 +160,25 @@ class TestDemoCaps:
             select(User).where(User.email == "jordan.lee@demo.pulsedeck.test")
         )
         assert user is not None
-        with pytest.raises(HTTPException) as exc:
-            auth_service.set_user_role(db_session, user, UserRole.ADMIN, lang="en")
-        assert exc.value.status_code == 403
+        assert user.role != UserRole.ADMIN
+        auth_service.set_user_role(db_session, user, UserRole.ADMIN, lang="en")
+        db_session.refresh(user)
+        assert user.role != UserRole.ADMIN
 
     def test_project_key_and_active_forbidden(self, db_session, monkeypatch):
         _enable_demo(monkeypatch)
         seed_demo(db_session)
         project = db_session.scalar(select(Project).where(Project.key == "WEB"))
         assert project is not None
-        with pytest.raises(HTTPException) as exc:
-            project_service.update_project(
-                db_session,
-                project,
-                name=project.name,
-                key="HACK",
-                description=project.description,
-                lang="en",
-            )
-        assert exc.value.status_code == 403
-        with pytest.raises(HTTPException) as exc:
-            project_service.set_project_active(db_session, project, active=False)
-        assert exc.value.status_code == 403
+        project_service.update_project(
+            db_session,
+            project,
+            name=project.name,
+            key="HACK",
+            description=project.description,
+            lang="en",
+        )
+        project_service.set_project_active(db_session, project, active=False)
         db_session.refresh(project)
         assert project.key == "WEB"
         assert project.is_active is True

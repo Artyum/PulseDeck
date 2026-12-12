@@ -6,7 +6,7 @@
     <form method="post"
           action="{{ url_for('admin_settings_tickets_save') }}"
           class="admin-form-stack admin-settings-form">
-      <fieldset {% if demo_mode %}disabled{% endif %} class="contents">
+      <fieldset class="contents">
         <div class="admin-field">
           <label class="label" for="ticket_reopen_days">{{ t("ui.admin.settings.tickets.reopen_days") }}</label>
           <input id="ticket_reopen_days"
@@ -69,11 +69,9 @@
                  class="input">
           <p class="admin-field-hint">{{ t("ui.admin.settings.tickets.email_confirm_ttl_minutes_hint") }}</p>
         </div>
-        {% if not demo_mode %}
-          <div class="admin-form-actions">
-            <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
-          </div>
-        {% endif %}
+        <div class="admin-form-actions">
+          <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
+        </div>
       </fieldset>
     </form>
   </section>

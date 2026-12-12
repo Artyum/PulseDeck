@@ -193,7 +193,6 @@ def _from_stored(defn: SettingDef, raw: str) -> Any:
 
 
 def _validate(defn: SettingDef, value: Any, *, lang: str) -> Any:
-    from app.utils.i18n import t
 
     if defn.kind == "bool":
         return _as_bool(value)
@@ -321,7 +320,7 @@ def update_section(
     lang: str = "en",
 ) -> PortalSettings:
     if demo_enabled():
-        raise ValueError(t(lang, "messages.admin.settings_locked"))
+        return get_portal_settings(db)
     keys = SECTION_KEYS.get(section)
     if not keys:
         raise ValueError("unknown section")

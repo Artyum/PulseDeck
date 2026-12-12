@@ -18,7 +18,7 @@ from app.models.enums import (
 )
 from app.models.ticket import Comment, Tag, Ticket, TicketTag
 from app.models.user import Project, ProjectMember, User
-from app.services.demo_limits import enforce_demo_count, reject_demo_identity
+from app.services.demo_limits import enforce_demo_count, skip_shared_write
 from app.utils.i18n import DEFAULT_LANG, t
 from app.utils.pagination import PageResult, page_window, paginate_list
 from app.validation import clean, clean_many
@@ -652,8 +652,8 @@ def update_project(
     clean_name, clean_key, clean_description = _normalize_project_fields(
         db, name, key, description, exclude_id=project.id, lang=lang
     )
-    if clean_key != project.key:
-        reject_demo_identity(lang)
+    if clean_key != project.key and skip_shared_write():
+        clean_key = project.key
     project.name = clean_name
     project.key = clean_key
     project.description = clean_description
@@ -677,7 +677,8 @@ def set_project_notify_clients_on_staff_ticket(
 
 
 def set_project_active(db: Session, project: Project, *, active: bool) -> Project:
-    reject_demo_identity()
+    if skip_shared_write():
+        return project
     project.is_active = active
     db.commit()
     db.refresh(project)

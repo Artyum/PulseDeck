@@ -6,7 +6,7 @@
     <form method="post"
           action="{{ url_for('admin_settings_uploads_save') }}"
           class="admin-form-stack admin-settings-form">
-      <fieldset {% if demo_mode %}disabled{% endif %} class="contents">
+      <fieldset class="contents">
         <div class="admin-field">
           <label class="label" for="upload_max_files">{{ t("ui.admin.settings.uploads.max_files") }}</label>
           <input id="upload_max_files"
@@ -45,11 +45,9 @@
                  class="input">
           <p class="admin-field-hint">{{ t("ui.admin.settings.uploads.max_file_formats") }}</p>
         </div>
-        {% if not demo_mode %}
-          <div class="admin-form-actions">
-            <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
-          </div>
-        {% endif %}
+        <div class="admin-form-actions">
+          <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
+        </div>
       </fieldset>
     </form>
   </section>

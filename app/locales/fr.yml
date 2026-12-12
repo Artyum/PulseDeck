@@ -366,7 +366,7 @@ ui:
       settings: "Paramètres"
     settings:
       title: "Paramètres du portail"
-      locked: "Cette instance de démonstration n’autorise pas la modification des paramètres du portail. Les limites sont fixes et le courrier est désactivé."
+      locked: "Démo — enregistrement désactivé."
       nav_aria: "Sections des paramètres du portail"
       save: "Enregistrer"
       nav:
@@ -663,7 +663,7 @@ flash:
     settings_test_sent: "E-mail de test envoyé."
     settings_test_failed: "Impossible d’envoyer l’e-mail de test — vérifiez le SMTP et les journaux."
     settings_smtp_missing: "Le SMTP n’est pas configuré — indiquez et enregistrez d’abord un serveur."
-    demo_banner: "Instance de démonstration. Courrier désactivé. Données réinitialisées chaque nuit."
+    demo_banner: "Version de démonstration"
 messages:
   auth:
     passwords_mismatch: "Les mots de passe doivent être identiques."
@@ -679,7 +679,6 @@ messages:
     settings_invalid_int: "Saisissez un nombre valide."
     settings_out_of_range: "Cette valeur est hors de la plage autorisée."
     settings_invalid_choice: "Choisissez une option valide."
-    settings_locked: "Les paramètres du portail ne peuvent pas être modifiés sur cette instance de démonstration."
   demo:
     limit_reached: "Cette instance de démonstration a atteint sa limite de données."
   projects:

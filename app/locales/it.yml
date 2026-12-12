@@ -366,7 +366,7 @@ ui:
       settings: Impostazioni
     settings:
       title: Impostazioni del portale
-      locked: "Questa istanza dimostrativa non consente di modificare le impostazioni del portale. I limiti sono fissi e la posta è disattivata."
+      locked: "Demo — salvataggio disattivato."
       nav_aria: Sezioni delle impostazioni del portale
       save: Salva
       nav:
@@ -663,7 +663,7 @@ flash:
     settings_test_sent: E-mail di prova inviata.
     settings_test_failed: 'Impossibile inviare l''e-mail di prova: controlla SMTP e registri.'
     settings_smtp_missing: 'SMTP non configurato: imposta e salva prima un server.'
-    demo_banner: "Istanza dimostrativa. Posta disattivata. I dati vengono reimpostati ogni notte."
+    demo_banner: "Versione dimostrativa"
 messages:
   auth:
     passwords_mismatch: Le password devono corrispondere.
@@ -679,7 +679,6 @@ messages:
     settings_invalid_int: Inserisci un numero valido.
     settings_out_of_range: Tale valore non è compreso nell'intervallo consentito.
     settings_invalid_choice: Scegli un'opzione valida.
-    settings_locked: "Le impostazioni del portale non possono essere modificate in questa istanza dimostrativa."
   demo:
     limit_reached: "Questa istanza dimostrativa ha raggiunto il limite di dati."
   projects:

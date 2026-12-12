@@ -5,7 +5,7 @@
     <form method="post"
           action="{{ url_for('admin_settings_mail_save') }}"
           class="admin-form-stack admin-settings-form">
-      <fieldset {% if demo_mode %}disabled{% endif %} class="contents">
+      <fieldset class="contents">
         <div class="form-grid admin-settings-smtp-host">
           <div class="admin-field">
             <label class="label" for="smtp_server">{{ t("ui.admin.settings.mail.smtp_server") }}</label>
@@ -85,11 +85,9 @@
                    autocomplete="off">
           </div>
         </div>
-        {% if not demo_mode %}
-          <div class="admin-form-actions">
-            <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
-          </div>
-        {% endif %}
+        <div class="admin-form-actions">
+          <button type="submit" class="btn btn-primary">{{ t("ui.admin.settings.save") }}</button>
+        </div>
       </fieldset>
     </form>
   </section>
@@ -99,7 +97,7 @@
     <form method="post"
           action="{{ url_for('admin_settings_mail_test') }}"
           class="admin-form-row admin-form-row-2 admin-settings-test-row">
-      <fieldset {% if demo_mode %}disabled{% endif %} class="contents">
+      <fieldset class="contents">
         <div class="admin-form-field">
           <label class="label-tight" for="test_email">{{ t("ui.admin.settings.mail.test_email") }}</label>
           <input id="test_email"
@@ -111,9 +109,7 @@
         </div>
         <div class="admin-form-field">
           <span class="label-tight admin-form-spacer" aria-hidden="true">&nbsp;</span>
-          {% if not demo_mode %}
-            <button type="submit" class="btn btn-secondary">{{ t("ui.admin.settings.mail.test_send") }}</button>
-          {% endif %}
+          <button type="submit" class="btn btn-secondary">{{ t("ui.admin.settings.mail.test_send") }}</button>
         </div>
       </fieldset>
     </form>

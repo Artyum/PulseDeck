@@ -366,7 +366,7 @@ ui:
       settings: Ayarlar
     settings:
       title: Portal ayarları
-      locked: "Bu demo örneğinde portal ayarları değiştirilemez. Limitler sabittir ve posta kapalıdır."
+      locked: "Demo — kayıt kapalı."
       nav_aria: Portal ayarları bölümleri
       save: Kaydet
       nav:
@@ -663,7 +663,7 @@ flash:
     settings_test_sent: Test e-postası gönderildi.
     settings_test_failed: Test e-postası gönderilemedi; SMTP'yi ve günlükleri kontrol edin.
     settings_smtp_missing: SMTP yapılandırılmamış; önce bir sunucuyu ayarlayın ve kaydedin.
-    demo_banner: "Demo örneği. Posta kapalı. Veriler her gece sıfırlanır."
+    demo_banner: "Demo sürümü"
 messages:
   auth:
     passwords_mismatch: Şifrelerin eşleşmesi gerekiyor.
@@ -679,7 +679,6 @@ messages:
     settings_invalid_int: Geçerli bir numara girin.
     settings_out_of_range: Bu değer izin verilen aralığın dışında.
     settings_invalid_choice: Geçerli bir seçenek seçin.
-    settings_locked: "Bu demo örneğinde portal ayarları değiştirilemez."
   demo:
     limit_reached: "Bu demo örneği veri limitine ulaştı."
   projects:
