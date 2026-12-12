@@ -26,6 +26,8 @@ from app.validation import clean, clean_many
 logger = logging.getLogger("pulsedeck.auth")
 
 DUMMY_PASSWORD_HASH = "$2b$12$vqkSTwVDgTzZlLVxe2RpiuMihWoqM7Hpn9bYUmpOaSjrjjM2wjmJC"
+LOGIN_FAIL_MAX = 10
+LOGIN_FAIL_WINDOW_SECONDS = 15 * 60
 
 
 def hash_magic_token(raw: str) -> str:
@@ -50,13 +52,62 @@ def email_taken(db: Session, email: str, *, exclude_user_id: int | None = None) 
     return db.scalar(q) is not None
 
 
+def _aware_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def is_login_throttled(user: User) -> bool:
+    count = int(user.failed_login_count or 0)
+    if count < LOGIN_FAIL_MAX or user.failed_login_at is None:
+        return False
+    age = datetime.now(timezone.utc) - _aware_utc(user.failed_login_at)
+    return age <= timedelta(seconds=LOGIN_FAIL_WINDOW_SECONDS)
+
+
+def record_failed_login(db: Session, user: User) -> None:
+    now = datetime.now(timezone.utc)
+    count = int(user.failed_login_count or 0)
+    started = user.failed_login_at
+    if started is None or now - _aware_utc(started) > timedelta(
+        seconds=LOGIN_FAIL_WINDOW_SECONDS
+    ):
+        count = 0
+    user.failed_login_count = count + 1
+    user.failed_login_at = now
+    try:
+        db.commit()
+    except Exception:
+        logger.exception("Failed to record login failure user_id=%s", user.id)
+        db.rollback()
+
+
+def clear_failed_logins(db: Session, user: User) -> None:
+    if not user.failed_login_count and user.failed_login_at is None:
+        return
+    user.failed_login_count = 0
+    user.failed_login_at = None
+    try:
+        db.commit()
+    except Exception:
+        logger.exception("Failed to clear login failures user_id=%s", user.id)
+        db.rollback()
+
+
 def authenticate_password(db: Session, email: str, password: str) -> User | None:
     user = get_user_by_email(db, email)
     if not user or not user.password_hash:
         verify_password(password, DUMMY_PASSWORD_HASH)
         return None
-    if not verify_password(password, user.password_hash):
+    if is_login_throttled(user):
+        verify_password(password, DUMMY_PASSWORD_HASH)
+        logger.warning("Login throttled user_id=%s", user.id)
         return None
+    if not verify_password(password, user.password_hash):
+        record_failed_login(db, user)
+        return None
+    clear_failed_logins(db, user)
     return user
 
 
@@ -365,6 +416,9 @@ def confirm_email_change(db: Session, token: str) -> User | None:
     bump_auth_epoch(user)
     row.used_at = datetime.now(timezone.utc)
     invalidate_magic_tokens(db, user.id)
+    from app.services.mfa import revoke_trusted_devices
+
+    revoke_trusted_devices(db, user.id)
     db.commit()
     db.refresh(user)
     return user
@@ -382,6 +436,9 @@ def admin_set_email(
             raise ValueError(t(lang, "messages.auth.email_taken"))
         invalidate_magic_tokens(db, user.id)
         bump_auth_epoch(user)
+        from app.services.mfa import revoke_trusted_devices
+
+        revoke_trusted_devices(db, user.id)
     user.email = normalized
     user.pending_email = None
     db.flush()

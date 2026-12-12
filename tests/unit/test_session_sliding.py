@@ -9,6 +9,7 @@ from starlette.responses import PlainTextResponse
 from app.config import get_settings
 from app.middleware.session_sliding import (
     SESSION_ACTIVITY_KEY,
+    SESSION_STARTED_KEY,
     SessionSlidingMiddleware,
 )
 
@@ -63,6 +64,19 @@ class TestSessionSliding:
         settings = get_settings()
         monkeypatch.setattr(settings, "session_max_age_seconds", 30)
         session = {"user_id": "1", SESSION_ACTIVITY_KEY: "bad"}
+        _dispatch(_request(session))
+        assert session == {}
+
+    def test_clears_absolute_expired(self, monkeypatch):
+        settings = get_settings()
+        monkeypatch.setattr(settings, "session_max_age_seconds", 8 * 3600)
+        monkeypatch.setattr(settings, "session_absolute_max_seconds", 60)
+        now = int(time.time())
+        session = {
+            "user_id": "1",
+            SESSION_ACTIVITY_KEY: now,
+            SESSION_STARTED_KEY: now - 120,
+        }
         _dispatch(_request(session))
         assert session == {}
 

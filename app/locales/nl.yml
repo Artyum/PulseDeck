@@ -95,10 +95,7 @@ ui:
       mfa_submit: Bevestig code
       mfa_trust: Vraag gedurende {days} dagen geen code
       mfa_resend: Code opnieuw verzenden
-      mfa_email_ready: "Stuur een code naar je e-mail en vul de code uit het bericht hieronder in."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "E-mail"
-      mfa_send: "Code versturen"
       mfa_totp_hint: "Vul de 6-cijferige code uit Google Authenticator of een compatibele app in."
       demo_title: "Demonstratie-instantie"
       demo_body: "Meld u aan met"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Kun je de code niet scannen, voer deze sleutel dan handmatig in:"
       confirm_label: "Code uit de app"
       confirm_submit: "Bevestigen en inschakelen"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Er is een authenticator-app gekoppeld. Je kunt inloggen met de e-mailcode of de app-code."
       disconnect_section: "Ontkoppelen"
       password_label: "Bevestig met je wachtwoord"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Ongeldige of verlopen app-code."
     totp_unavailable: "Codes uit een authenticator-app zijn op deze server niet ingeschakeld."
     totp_already_enabled: "Er is al een authenticator-app gekoppeld. Ontkoppel die eerst."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: Account aangemaakt - we hebben een activatielink gestuurd.
     user_created_active: Account aangemaakt en actief. Stel hieronder een wachtwoord in.

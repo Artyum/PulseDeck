@@ -163,8 +163,27 @@ def enabled_for(db: Session, user_id: int) -> bool:
     return row is not None
 
 
+def _row_created_at(row: MfaTotpSecret) -> datetime:
+    created = row.created_at
+    if created.tzinfo is None:
+        return created.replace(tzinfo=UTC)
+    return created
+
+
+def pending_expired(row: MfaTotpSecret) -> bool:
+    if row.confirmed_at is not None:
+        return False
+    age = datetime.now(UTC) - _row_created_at(row)
+    return age.total_seconds() > PENDING_TTL_SECONDS
+
+
 def get_row(db: Session, user_id: int) -> MfaTotpSecret | None:
-    return db.scalar(select(MfaTotpSecret).where(MfaTotpSecret.user_id == user_id))
+    row = db.scalar(select(MfaTotpSecret).where(MfaTotpSecret.user_id == user_id))
+    if row is not None and pending_expired(row):
+        db.delete(row)
+        db.flush()
+        return None
+    return row
 
 
 def start_enrollment(db: Session, user: User) -> str | None:

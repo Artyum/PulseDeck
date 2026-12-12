@@ -41,6 +41,24 @@ class TestAuthBasics:
         assert user is not None
         assert user.id == client_user.id
 
+    def test_login_lockout_after_failures(self, db_session, client_user, monkeypatch):
+        monkeypatch.setattr(auth_service, "LOGIN_FAIL_MAX", 3)
+        for _ in range(3):
+            assert (
+                auth_service.authenticate_password(
+                    db_session, "client@test.local", "wrong"
+                )
+                is None
+            )
+        db_session.refresh(client_user)
+        assert auth_service.is_login_throttled(client_user)
+        assert (
+            auth_service.authenticate_password(
+                db_session, "client@test.local", "Client123!ab"
+            )
+            is None
+        )
+
     def test_login_blocked_inactive(self, db_session, client_user):
         client_user.is_active = False
         db_session.commit()

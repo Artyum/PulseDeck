@@ -51,6 +51,12 @@ class User(Base):
     auth_epoch: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
+    failed_login_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    failed_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     notify_new_ticket: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default="true"
     )

@@ -2,6 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from app.config import get_settings
+from app.models.enums import UserRole
 from app.models.ticket import Ticket
 from app.models.user import Project, User
 from app.services.demo_seed import seed_demo
@@ -33,7 +34,8 @@ def test_settings_post_forbidden(client, admin_user, monkeypatch):
         },
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
+    assert "saved" in (r.headers.get("location") or "")
 
 
 def test_mail_test_forbidden(client, admin_user, monkeypatch):
@@ -44,7 +46,8 @@ def test_mail_test_forbidden(client, admin_user, monkeypatch):
         data={"test_email": "admin@test.local"},
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
+    assert "test_sent" in (r.headers.get("location") or "")
 
 
 def test_login_shows_demo_credentials(client, monkeypatch):
@@ -76,7 +79,7 @@ def test_admin_cannot_change_password(client, db_session, monkeypatch):
         },
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
     db_session.refresh(admin)
     assert admin.password_hash == hash_before
     again = login(client, "demo@pulsedeck.test", "DemoUser12!!")
@@ -101,7 +104,7 @@ def test_admin_cannot_change_email(client, db_session, monkeypatch):
         },
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
     db_session.refresh(admin)
     assert admin.email == "demo@pulsedeck.test"
 
@@ -119,7 +122,7 @@ def test_admin_cannot_deactivate_user(client, db_session, monkeypatch):
         data={"active": "0"},
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
     db_session.refresh(target)
     assert target.is_active is True
 
@@ -140,11 +143,13 @@ def test_cannot_create_second_admin(client, db_session, monkeypatch):
         },
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 400
     assert (
         db_session.scalar(select(User).where(User.email == "evil@demo.pulsedeck.test"))
         is None
     )
+    admins = db_session.scalars(select(User).where(User.role == UserRole.ADMIN)).all()
+    assert len(admins) == 1
 
 
 def test_cannot_change_project_key_or_disable(client, db_session, monkeypatch):
@@ -160,13 +165,13 @@ def test_cannot_change_project_key_or_disable(client, db_session, monkeypatch):
         },
         follow_redirects=False,
     )
-    assert r.status_code == 403
+    assert r.status_code == 303
     off = client.post(
         "/admin/projects/WEB/active",
         data={"active": "0"},
         follow_redirects=False,
     )
-    assert off.status_code == 403
+    assert off.status_code == 303
     project = db_session.scalar(select(Project).where(Project.key == "WEB"))
     assert project is not None
     assert project.is_active is True

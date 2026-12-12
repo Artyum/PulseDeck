@@ -88,8 +88,6 @@ def _render_login(
     next_path: str = "/",
     mfa_pending: bool = False,
     totp_available: bool = False,
-    mfa_tab: str = "totp",
-    email_code_sent: bool = False,
 ):
     settings = get_settings()
     extra = {}
@@ -105,8 +103,6 @@ def _render_login(
         next_path=next_path,
         mfa_pending=mfa_pending,
         totp_available=totp_available,
-        mfa_tab=mfa_tab,
-        email_code_sent=email_code_sent,
         **extra,
     )
 
@@ -139,24 +135,13 @@ def _demo_profile(section: str, ok: str):
     return _profile_redirect(section, ok=ok)
 
 
-def _ensure_totp_pending(db: DbSession, user: User) -> None:
-    if not totp.available() or totp.get_row(db, user.id) is not None:
-        return
-    try:
-        totp.start_enrollment(db, user)
-    except totp.TotpError:
-        logger.exception("TOTP enrollment failed user_id=%s", user.id)
-        return
-    db.commit()
-    logger.info("TOTP enrollment started user_id=%s", user.id)
-
-
 def _security_context(db: DbSession, user: User) -> dict[str, object]:
     if not totp.available():
         return {"totp_state": "unavailable"}
     row = totp.get_row(db, user.id)
+    db.commit()
     if row is None:
-        return {"totp_state": "broken"}
+        return {"totp_state": "off"}
     if row.confirmed_at is None:
         try:
             secret = totp.decrypt_secret(row.secret_enc, row.user_id, row.key_version)
@@ -195,7 +180,6 @@ def _render_profile(
             success = t(resolve_lang(request), flash_key)
     extra: dict[str, object] = {}
     if section == "security":
-        _ensure_totp_pending(db, user)
         extra.update(_security_context(db, user))
     return render(
         request,
@@ -263,6 +247,32 @@ def _login_success(
     return response
 
 
+def _pending_mfa_user(
+    request: Request, db: DbSession, lang: str, dest: str
+) -> tuple[User | None, object]:
+    user_id = get_pending_mfa_user_id(request)
+    if user_id is None:
+        return None, _render_login(
+            request,
+            error=t(lang, "flash.auth.mfa_expired"),
+            next_path=dest,
+        )
+    user = db.get(User, user_id)
+    blocked = (
+        auth_service.login_blocked_reason(user, lang=lang)
+        if user
+        else t(lang, "flash.auth.mfa_expired")
+    )
+    if not user or blocked:
+        clear_pending_mfa(request)
+        return None, _render_login(request, error=blocked, next_path=dest)
+    return user, None
+
+
+def _trust_flag(raw: str) -> bool:
+    return raw.lower() in {"on", "true", "1", "yes"}
+
+
 @router.get("/login", response_class=HTMLResponse)
 def login_page(request: Request, db: DbSession, next: str = ""):
     dest = safe_next_path(next)
@@ -270,7 +280,11 @@ def login_page(request: Request, db: DbSession, next: str = ""):
     if user:
         return RedirectResponse(dest, status_code=303)
     clear_pending_mfa(request)
-    return _render_login(request, next_path=dest)
+    lang = resolve_lang(request)
+    success = None
+    if (request.query_params.get("ok") or "").strip() == "password_set":
+        success = t(lang, "flash.auth.password_ready")
+    return _render_login(request, next_path=dest, success=success)
 
 
 @router.post("/auth/login")
@@ -321,7 +335,6 @@ def login_submit(
             next_path=dest,
             mfa_pending=True,
             totp_available=totp_flag,
-            email_code_sent=not totp_flag,
         )
     return _login_success(request, db, user, dest)
 
@@ -343,24 +356,18 @@ def mfa_verify(
 ):
     lang = resolve_lang(request)
     dest = safe_next_path(next)
-    user_id = get_pending_mfa_user_id(request)
-    if user_id is None:
+    user, error_response = _pending_mfa_user(request, db, lang, dest)
+    if user is None:
+        return error_response
+    digits = "".join(ch for ch in f"{d0}{d1}{d2}{d3}{d4}{d5}{code}" if ch.isdigit())
+    if _totp_available_for(db, user.id):
         return _render_login(
             request,
-            error=t(lang, "flash.auth.mfa_expired"),
+            error=t(lang, "flash.auth.totp_required"),
             next_path=dest,
+            mfa_pending=True,
+            totp_available=True,
         )
-    user = db.get(User, user_id)
-    blocked = (
-        auth_service.login_blocked_reason(user, lang=lang)
-        if user
-        else t(lang, "flash.auth.mfa_expired")
-    )
-    if not user or blocked:
-        clear_pending_mfa(request)
-        return _render_login(request, error=blocked, next_path=dest)
-    digits = "".join(ch for ch in f"{d0}{d1}{d2}{d3}{d4}{d5}{code}" if ch.isdigit())
-    totp_flag = _totp_available_for(db, user.id)
     if not verify_challenge(db, user.id, digits):
         db.commit()
         return _render_login(
@@ -368,9 +375,6 @@ def mfa_verify(
             error=t(lang, "flash.auth.mfa_invalid"),
             next_path=dest,
             mfa_pending=True,
-            totp_available=totp_flag,
-            mfa_tab="email",
-            email_code_sent=True,
         )
     clear_pending_mfa(request)
     return _login_success(
@@ -378,7 +382,7 @@ def mfa_verify(
         db,
         user,
         dest,
-        trust_device=trust_device.lower() in {"on", "true", "1", "yes"},
+        trust_device=_trust_flag(trust_device),
     )
 
 
@@ -393,29 +397,15 @@ def mfa_totp_verify(
 ):
     lang = resolve_lang(request)
     dest = safe_next_path(next)
-    user_id = get_pending_mfa_user_id(request)
-    if user_id is None:
-        return _render_login(
-            request,
-            error=t(lang, "flash.auth.mfa_expired"),
-            next_path=dest,
-        )
-    user = db.get(User, user_id)
-    blocked = (
-        auth_service.login_blocked_reason(user, lang=lang)
-        if user
-        else t(lang, "flash.auth.mfa_expired")
-    )
-    if not user or blocked:
-        clear_pending_mfa(request)
-        return _render_login(request, error=blocked, next_path=dest)
+    user, error_response = _pending_mfa_user(request, db, lang, dest)
+    if user is None:
+        return error_response
     if not totp.available() or not totp.enabled_for(db, user.id):
         return _render_login(
             request,
             error=t(lang, "flash.auth.totp_unavailable"),
             next_path=dest,
             mfa_pending=True,
-            mfa_tab="totp",
         )
     if not totp.verify_login(db, user.id, totp_code):
         db.commit()
@@ -425,7 +415,6 @@ def mfa_totp_verify(
             next_path=dest,
             mfa_pending=True,
             totp_available=True,
-            mfa_tab="totp",
         )
     clear_pending_mfa(request)
     return _login_success(
@@ -433,7 +422,7 @@ def mfa_totp_verify(
         db,
         user,
         dest,
-        trust_device=trust_device.lower() in {"on", "true", "1", "yes"},
+        trust_device=_trust_flag(trust_device),
     )
 
 
@@ -446,20 +435,16 @@ def mfa_resend(
 ):
     lang = resolve_lang(request)
     dest = safe_next_path(next)
-    user_id = get_pending_mfa_user_id(request)
-    if user_id is None:
+    user, error_response = _pending_mfa_user(request, db, lang, dest)
+    if user is None:
+        return error_response
+    if _totp_available_for(db, user.id):
         return _render_login(
             request,
-            error=t(lang, "flash.auth.mfa_expired"),
+            error=t(lang, "flash.auth.totp_required"),
             next_path=dest,
-        )
-    user = db.get(User, user_id)
-    if not user:
-        clear_pending_mfa(request)
-        return _render_login(
-            request,
-            error=t(lang, "flash.auth.mfa_expired"),
-            next_path=dest,
+            mfa_pending=True,
+            totp_available=True,
         )
     try:
         send_challenge_email(db, user, locale=lang)
@@ -470,18 +455,9 @@ def mfa_resend(
             error=t(lang, "flash.auth.mfa_delivery"),
             next_path=dest,
             mfa_pending=True,
-            totp_available=_totp_available_for(db, user.id),
-            mfa_tab="email",
         )
     db.commit()
-    return _render_login(
-        request,
-        next_path=dest,
-        mfa_pending=True,
-        totp_available=_totp_available_for(db, user.id),
-        mfa_tab="email",
-        email_code_sent=True,
-    )
+    return _render_login(request, next_path=dest, mfa_pending=True)
 
 
 @router.post("/auth/forgot-password")
@@ -872,15 +848,13 @@ def activate_submit(
         return _render_login(
             request, error=t(lang, "flash.auth.activation_link_invalid")
         )
-    set_user_session(request, user)
-    auth_service.record_login(db, user)
     logger.info(
         "Activation ok user_id=%s email=%s pending_was=%s",
         user.id,
         user.email,
         pending,
     )
-    return RedirectResponse("/", status_code=303)
+    return RedirectResponse("/login?ok=password_set", status_code=303)
 
 
 def _unsubscribe(db, token: str):

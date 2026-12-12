@@ -95,10 +95,7 @@ ui:
       mfa_submit: Підтвердьте код
       mfa_trust: Не запитуйте код протягом {days} днів
       mfa_resend: Повторно надіслати код
-      mfa_email_ready: "Надішліть код на пошту, а потім введіть нижче код із листа."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "Пошта"
-      mfa_send: "Надіслати код"
       mfa_totp_hint: "Введіть 6-значний код із Google Authenticator або сумісного застосунку."
       demo_title: "Демонстраційний екземпляр"
       demo_body: "Увійдіть як"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Якщо не вдається відсканувати код, введіть цей ключ вручну:"
       confirm_label: "Код із застосунку"
       confirm_submit: "Підтвердити й увімкнути"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Застосунок-автентифікатор підключено. Можна входити за кодом із пошти або із застосунку."
       disconnect_section: "Відключити"
       password_label: "Підтвердьте паролем"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Невірний або прострочений код із застосунку."
     totp_unavailable: "Коди із застосунку-автентифікатора на цьому сервері не ввімкнено."
     totp_already_enabled: "Застосунок-автентифікатор уже підключено. Спочатку відключіть його."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: Обліковий запис створено — ми надіслали посилання для активації.
     user_created_active: Обліковий запис створено та активний — встановіть пароль нижче.

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db.session import get_db
-from app.middleware.session_sliding import SESSION_ACTIVITY_KEY
+from app.middleware.session_sliding import SESSION_ACTIVITY_KEY, SESSION_STARTED_KEY
 from app.models.enums import UserRole
 from app.models.user import User
 from app.utils.i18n import LANG_STORAGE_KEY, available_lang_ids, resolve_lang, t
@@ -25,9 +25,11 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 
 def set_user_session(request: Request, user: User) -> None:
+    now = int(time.time())
     request.session[SESSION_USER_ID_KEY] = str(user.id)
     request.session[SESSION_AUTH_EPOCH_KEY] = int(user.auth_epoch or 0)
-    request.session[SESSION_ACTIVITY_KEY] = int(time.time())
+    request.session[SESSION_ACTIVITY_KEY] = now
+    request.session[SESSION_STARTED_KEY] = now
 
 
 def clear_user_session(

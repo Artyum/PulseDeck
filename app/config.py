@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     uvicorn_forwarded_allow_ips: str = "127.0.0.1"
 
     session_max_age_seconds: int = 8 * 60 * 60
+    session_absolute_max_seconds: int = 24 * 60 * 60
     security_csrf_enabled: bool = True
     security_csp_enabled: bool = True
     security_hsts_enabled: bool = False
@@ -167,6 +168,10 @@ class Settings(BaseSettings):
                 "STORAGE_SECRET must be set to a strong value when "
                 "ENVIRONMENT=demo, preprod or prod"
             )
+            raise ValueError(msg)
+
+        if self.session_absolute_max_seconds < self.session_max_age_seconds:
+            msg = "SESSION_ABSOLUTE_MAX_SECONDS must be >= SESSION_MAX_AGE_SECONDS"
             raise ValueError(msg)
 
         if self.password_min_len > self.password_max_len:

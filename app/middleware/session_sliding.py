@@ -11,6 +11,7 @@ from starlette.requests import Request
 from app.config import get_settings
 
 SESSION_ACTIVITY_KEY = "_last_activity"
+SESSION_STARTED_KEY = "session_started"
 _SKIP_PREFIXES: tuple[str, ...] = ("/static/", "/uploads/")
 
 
@@ -20,6 +21,10 @@ def _is_logged_in(session: dict[str, Any]) -> bool:
 
 def _session_max_age() -> int:
     return get_settings().session_max_age_seconds
+
+
+def _session_absolute_max() -> int:
+    return get_settings().session_absolute_max_seconds
 
 
 class SessionSlidingMiddleware(BaseHTTPMiddleware):
@@ -35,12 +40,20 @@ class SessionSlidingMiddleware(BaseHTTPMiddleware):
 
         now = int(time.time())
         last = session.get(SESSION_ACTIVITY_KEY)
+        started = session.get(SESSION_STARTED_KEY)
         max_age = _session_max_age()
+        absolute_max = _session_absolute_max()
         try:
             age = now - int(last) if last is not None else 0
         except (TypeError, ValueError):
             age = max_age + 1
-        if last is not None and age > max_age:
+        try:
+            started_int = int(started) if started is not None else now
+        except (TypeError, ValueError):
+            started_int = now
+        if started is None:
+            session[SESSION_STARTED_KEY] = started_int
+        if last is not None and age > max_age or now - started_int > absolute_max:
             session.clear()
         else:
             session[SESSION_ACTIVITY_KEY] = now

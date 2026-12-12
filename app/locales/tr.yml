@@ -95,10 +95,7 @@ ui:
       mfa_submit: Kodu onayla
       mfa_trust: '{days} gün boyunca kod isteme'
       mfa_resend: Kodu yeniden gönder
-      mfa_email_ready: "E-postanıza bir kod gönderin, sonra iletideki kodu aşağıya yazın."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "E-posta"
-      mfa_send: "Kodu gönder"
       mfa_totp_hint: "Google Authenticator veya uyumlu bir uygulamadaki 6 haneli kodu girin."
       demo_title: "Demo örneği"
       demo_body: "Giriş bilgileri"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Kodu tarayamıyorsanız bu anahtarı elle girin:"
       confirm_label: "Uygulamadaki kod"
       confirm_submit: "Onayla ve aç"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Bir kimlik doğrulama uygulaması bağlı. E-posta koduyla veya uygulama koduyla giriş yapabilirsiniz."
       disconnect_section: "Bağlantıyı kes"
       password_label: "Parolayla onayla"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Geçersiz veya süresi dolmuş uygulama kodu."
     totp_unavailable: "Kimlik doğrulama uygulaması kodları bu sunucuda açık değil."
     totp_already_enabled: "Bir kimlik doğrulama uygulaması zaten bağlı. Önce bağlantısını kesin."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: Hesap oluşturuldu — bir etkinleştirme bağlantısı gönderdik.
     user_created_active: Hesap oluşturuldu ve aktif — aşağıda bir şifre belirleyin.

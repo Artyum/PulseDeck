@@ -122,7 +122,9 @@ def test_user_activation(client, db_session, admin_user, project_with_members):
         follow_redirects=False,
     )
     assert r.status_code == 303
-    assert r.headers["location"] == "/"
+    assert r.headers["location"] == "/login?ok=password_set"
     db_session.refresh(user)
     assert user.activated_at is not None
     assert user.password_hash is not None
+    home = client.get("/", follow_redirects=False)
+    assert home.status_code in (302, 303)

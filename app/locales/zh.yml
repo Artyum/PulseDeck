@@ -95,10 +95,7 @@ ui:
       mfa_submit: 确认码
       mfa_trust: '{days} 天内请勿索要验证码'
       mfa_resend: 重新发送代码
-      mfa_email_ready: "先把验证码发到邮箱，再把邮件里的验证码填在下面。"
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "邮箱"
-      mfa_send: "发送验证码"
       mfa_totp_hint: "输入 Google Authenticator 或兼容应用中的 6 位验证码。"
       demo_title: "演示实例"
       demo_body: "登录账号"
@@ -181,6 +178,8 @@ ui:
       manual_key: "如果无法扫描，请手动输入此密钥："
       confirm_label: "应用中的验证码"
       confirm_submit: "确认并启用"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "身份验证器应用已连接。可以使用邮箱验证码或应用验证码登录。"
       disconnect_section: "断开"
       password_label: "用密码确认"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "应用验证码无效或已过期。"
     totp_unavailable: "此服务器未启用身份验证器应用验证码。"
     totp_already_enabled: "身份验证器应用已连接。请先断开。"
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: 帐户已创建 - 我们已发送激活链接。
     user_created_active: 帐户已创建并处于活动状态 — 在下面设置密码。

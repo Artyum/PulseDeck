@@ -95,10 +95,7 @@ ui:
       mfa_submit: Potvrďte kód
       mfa_trust: Nežiadať o kód {days} dní
       mfa_resend: Znova odoslať kód
-      mfa_email_ready: "Pošlite kód na e-mail a potom nižšie zadajte kód zo správy."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "E-mail"
-      mfa_send: "Odoslať kód"
       mfa_totp_hint: "Zadajte 6-miestny kód z Google Authenticator alebo kompatibilnej aplikácie."
       demo_title: "Demonstračná inštancia"
       demo_body: "Prihláste sa pomocou"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Ak kód nemôžete naskenovať, zadajte tento kľúč ručne:"
       confirm_label: "Kód z aplikácie"
       confirm_submit: "Potvrdiť a zapnúť"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Overovacia aplikácia je pripojená. Môžete sa prihlásiť kódom z e-mailu alebo z aplikácie."
       disconnect_section: "Odpojiť"
       password_label: "Potvrdiť heslom"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Neplatný alebo expirovaný kód z aplikácie."
     totp_unavailable: "Kódy z overovacej aplikácie nie sú na tomto serveri zapnuté."
     totp_already_enabled: "Overovacia aplikácia je už pripojená. Najprv ju odpojte."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: Účet vytvorený – odoslali sme aktivačný odkaz.
     user_created_active: Účet vytvorený a aktívny — nižšie nastavte heslo.

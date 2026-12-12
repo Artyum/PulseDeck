@@ -95,10 +95,7 @@ ui:
       mfa_submit: Conferma il codice
       mfa_trust: Non chiedere un codice per {days} giorni
       mfa_resend: Invia nuovamente il codice
-      mfa_email_ready: "Invia un codice alla tua e-mail, poi inseriscilo qui sotto."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "E-mail"
-      mfa_send: "Invia codice"
       mfa_totp_hint: "Inserisci il codice a 6 cifre di Google Authenticator o di un'app compatibile."
       demo_title: "Istanza dimostrativa"
       demo_body: "Accedi con"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Se non puoi scansionare il codice, inserisci questa chiave manualmente:"
       confirm_label: "Codice dall'app"
       confirm_submit: "Conferma e attiva"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Un'app di autenticazione è collegata. Puoi accedere con il codice e-mail o con il codice dell'app."
       disconnect_section: "Scollega"
       password_label: "Conferma con la password"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Codice dell'app non valido o scaduto."
     totp_unavailable: "I codici dell'app di autenticazione non sono attivi su questo server."
     totp_already_enabled: "Un'app di autenticazione è già collegata. Scollegala prima."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: 'Account creato: abbiamo inviato un collegamento di attivazione.'
     user_created_active: 'Account creato e attivo: imposta una password di seguito.'

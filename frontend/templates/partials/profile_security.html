@@ -38,6 +38,18 @@
         </div>
       </form>
     </div>
+  {% elif totp_state == "off" %}
+    <div class="totp-panel">
+      <p>{{ t("ui.profile.security.off_hint") }}</p>
+      <form method="post"
+            action="{{ url_for('profile_totp_setup') }}"
+            class="admin-form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="admin-form-actions">
+          <button type="submit" class="btn btn-primary">{{ t("ui.profile.security.setup") }}</button>
+        </div>
+      </form>
+    </div>
   {% elif totp_state == "on" %}
     <div class="totp-panel">
       <p>{{ t("ui.profile.security.on_hint") }}</p>

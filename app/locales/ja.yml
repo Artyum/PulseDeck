@@ -95,10 +95,7 @@ ui:
       mfa_submit: コードを確認してください
       mfa_trust: '{days} 日間、コードを要求しないでください'
       mfa_resend: コードを再送信する
-      mfa_email_ready: "メールにコードを送信し、届いたコードを下に入力してください。"
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "メール"
-      mfa_send: "コードを送信"
       mfa_totp_hint: "Google Authenticator または対応アプリの6桁のコードを入力してください。"
       demo_title: "デモインスタンス"
       demo_body: "サインイン"
@@ -181,6 +178,8 @@ ui:
       manual_key: "コードを読み取れない場合は、このキーを手入力してください:"
       confirm_label: "アプリのコード"
       confirm_submit: "確認して有効にする"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "認証アプリが接続されています。メールのコードかアプリのコードでログインできます。"
       disconnect_section: "切断"
       password_label: "パスワードで確認"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "アプリのコードが無効か期限切れです。"
     totp_unavailable: "このサーバーでは認証アプリのコードは有効になっていません。"
     totp_already_enabled: "認証アプリはすでに接続されています。先に切断してください。"
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: アカウントが作成されました — アクティベーション リンクを送信しました。
     user_created_active: アカウントが作成され、アクティブになりました。以下にパスワードを設定してください。

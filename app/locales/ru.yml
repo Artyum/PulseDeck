@@ -95,10 +95,7 @@ ui:
       mfa_submit: Подтвердить код
       mfa_trust: Не запрашивать код в течение {days} дней.
       mfa_resend: Отправить код повторно
-      mfa_email_ready: "Отправьте код на почту, а затем введите ниже код из письма."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "Почта"
-      mfa_send: "Отправить код"
       mfa_totp_hint: "Введите 6-значный код из Google Authenticator или совместимого приложения."
       demo_title: "Демонстрационный экземпляр"
       demo_body: "Войдите как"
@@ -181,6 +178,8 @@ ui:
       manual_key: "Если не удаётся отсканировать код, введите этот ключ вручную:"
       confirm_label: "Код из приложения"
       confirm_submit: "Подтвердить и включить"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "Приложение-аутентификатор подключено. Можно входить по коду из почты или из приложения."
       disconnect_section: "Отключить"
       password_label: "Подтвердите паролем"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "Неверный или просроченный код из приложения."
     totp_unavailable: "Коды из приложения-аутентификатора на этом сервере не включены."
     totp_already_enabled: "Приложение-аутентификатор уже подключено. Сначала отключите его."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: Аккаунт создан — мы отправили ссылку для активации.
     user_created_active: Аккаунт создан и активен — установите пароль ниже.

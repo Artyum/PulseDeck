@@ -32,7 +32,6 @@ CODE_TTL_SECONDS = 10 * 60
 CODE_DIGITS = 6
 MAX_ATTEMPTS = 5
 SESSION_MFA_USER_ID_KEY = "mfa_pending_user_id"
-SESSION_MFA_AREA_KEY = "mfa_pending_area"
 SESSION_MFA_AT_KEY = "mfa_pending_at"
 MFA_PENDING_TTL_SECONDS = 15 * 60
 
@@ -124,11 +123,9 @@ def verify_challenge(db: Session, user_id: int, code: str) -> bool:
     return ok
 
 
-def set_pending_mfa(request: Request, user_id: int, *, area: str | None = None) -> None:
+def set_pending_mfa(request: Request, user_id: int) -> None:
     request.session[SESSION_MFA_USER_ID_KEY] = user_id
     request.session[SESSION_MFA_AT_KEY] = int(time.time())
-    if area:
-        request.session[SESSION_MFA_AREA_KEY] = area
 
 
 def get_pending_mfa_user_id(request: Request) -> int | None:
@@ -149,15 +146,10 @@ def get_pending_mfa_user_id(request: Request) -> int | None:
         return None
 
 
-def get_pending_mfa_area(request: Request) -> str | None:
-    raw = request.session.get(SESSION_MFA_AREA_KEY)
-    return str(raw) if raw else None
-
-
 def clear_pending_mfa(request: Request) -> None:
     request.session.pop(SESSION_MFA_USER_ID_KEY, None)
-    request.session.pop(SESSION_MFA_AREA_KEY, None)
     request.session.pop(SESSION_MFA_AT_KEY, None)
+    request.session.pop("mfa_pending_area", None)
 
 
 def _decode_device_map(raw: str | None) -> dict[str, str]:

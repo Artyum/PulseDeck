@@ -95,10 +95,7 @@ ui:
       mfa_submit: تأكيد الرمز
       mfa_trust: لا تطلب رمزًا لمدة {days} من الأيام
       mfa_resend: إعادة إرسال الرمز
-      mfa_email_ready: "أرسل رمزاً إلى بريدك الإلكتروني، ثم أدخل الرمز الوارد في الرسالة أدناه."
       mfa_tab_totp: "Authenticator"
-      mfa_tab_email: "البريد"
-      mfa_send: "إرسال الرمز"
       mfa_totp_hint: "أدخل الرمز المكوّن من 6 أرقام من Google Authenticator أو من تطبيق متوافق."
       demo_title: "نسخة تجريبية"
       demo_body: "سجّل الدخول بـ"
@@ -181,6 +178,8 @@ ui:
       manual_key: "إذا تعذّر مسح الرمز، أدخل هذا المفتاح يدوياً:"
       confirm_label: "الرمز من التطبيق"
       confirm_submit: "تأكيد وتفعيل"
+      off_hint: "Connect an authenticator app to sign in with a 6-digit code. Email codes are not used once the app is connected."
+      setup: "Connect authenticator app"
       on_hint: "تطبيق المصادقة متصل. يمكنك تسجيل الدخول برمز البريد أو برمز التطبيق."
       disconnect_section: "قطع الاتصال"
       password_label: "أكّد بكلمة المرور"
@@ -649,6 +648,8 @@ flash:
     totp_invalid: "رمز التطبيق غير صالح أو منتهي الصلاحية."
     totp_unavailable: "رموز تطبيق المصادقة غير مفعّلة على هذا الخادم."
     totp_already_enabled: "تطبيق المصادقة متصل بالفعل. اقطع اتصاله أولاً."
+    totp_required: "Enter the code from your authenticator app."
+    password_ready: "Password saved. Sign in with your email and password."
   admin:
     user_created: تم إنشاء الحساب — لقد أرسلنا رابط التنشيط.
     user_created_active: تم إنشاء الحساب وتنشيطه - قم بتعيين كلمة مرور أدناه.

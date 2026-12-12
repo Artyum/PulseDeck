@@ -62,6 +62,19 @@ def test_security_page_is_reachable(client, client_user):
     assert "security" in page.text.lower()
 
 
+def test_security_page_does_not_auto_enroll(
+    client, db_session, client_user, monkeypatch
+):
+    _enable_totp_keys(monkeypatch)
+    _set_mfa_enabled(monkeypatch, True)
+    login_client(client)
+    page = client.get("/profile/security")
+    assert page.status_code == 200
+    db_session.expire_all()
+    assert totp.get_row(db_session, client_user.id) is None
+    assert totp.enabled_for(db_session, client_user.id) is False
+
+
 def test_enrollment_and_app_code_login(client, db_session, client_user, monkeypatch):
     _enable_totp_keys(monkeypatch)
     state = _freeze_step(monkeypatch, 2000)
@@ -212,17 +225,12 @@ def test_totp_login_does_not_queue_email(client, db_session, client_user, monkey
     first = login(client, client_user.email, "Client123!ab", assert_ok=False)
     assert first.status_code == 200
     assert queued == []
-    assert 'data-mfa-tab="totp"' in first.text
-    assert 'data-mfa-tab="email"' in first.text
-    assert "mfa-digit" in first.text
-    assert "Send code" in first.text
-    assert (
-        "Send a code to your email, then enter the code from the message below."
-        in first.text
-    )
+    assert "totp_code" in first.text
+    assert "mfa-digit" not in first.text
+    assert 'data-mfa-tab="email"' not in first.text
 
 
-def test_email_code_sent_only_after_button(
+def test_email_fallback_rejected_when_totp_enabled(
     client, db_session, client_user, monkeypatch
 ):
     _enable_totp_keys(monkeypatch)
@@ -233,8 +241,8 @@ def test_email_code_sent_only_after_button(
     login(client, client_user.email, "Client123!ab", assert_ok=False)
     sent = client.post("/auth/mfa/resend", follow_redirects=False)
     assert sent.status_code == 200
-    assert "mfa-digit" in sent.text
-    assert 'data-mfa-panel="email"' in sent.text
+    assert "totp_code" in sent.text
+    assert "mfa-digit" not in sent.text
     verify = client.post(
         "/auth/mfa/verify",
         data={
@@ -248,10 +256,9 @@ def test_email_code_sent_only_after_button(
         },
         follow_redirects=False,
     )
-    assert verify.status_code == 303
-    client.post("/auth/logout", follow_redirects=False)
-    again = login(client, client_user.email, "Client123!ab", assert_ok=False)
-    assert again.status_code == 303
+    assert verify.status_code == 200
+    home = client.get("/", follow_redirects=False)
+    assert home.status_code in (302, 303)
 
 
 def test_totp_trust_device_skips_next_prompt(
@@ -275,6 +282,19 @@ def test_totp_trust_device_skips_next_prompt(
     client.post("/auth/logout", follow_redirects=False)
     again = login(client, client_user.email, "Client123!ab", assert_ok=False)
     assert again.status_code == 303
+
+
+def test_pending_totp_secret_expires(client, db_session, client_user, monkeypatch):
+    _enable_totp_keys(monkeypatch)
+    _set_mfa_enabled(monkeypatch, False)
+    login_client(client)
+    started = client.post("/profile/mfa/totp/setup", follow_redirects=False)
+    assert started.status_code == 303
+    db_session.expire_all()
+    assert totp.get_row(db_session, client_user.id) is not None
+    monkeypatch.setattr(totp, "PENDING_TTL_SECONDS", -1)
+    db_session.expire_all()
+    assert totp.get_row(db_session, client_user.id) is None
 
 
 def test_setup_page_shows_qr_and_backup_secret(
